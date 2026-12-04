@@ -1,6 +1,6 @@
 [tools]
 # age/sops는 brew(Brewfile)로 관리 — 매일 06시 자동 업그레이드 대상
-go = "1.25"
+go = "latest"
 java = "21"
 lua = "5.4"
 node = "24"
