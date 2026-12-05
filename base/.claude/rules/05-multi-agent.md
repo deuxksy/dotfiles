@@ -12,6 +12,12 @@ zzizily plugin의 `verify` 컴포넌트(skill + subagent)로 이관됨.
 **인프라 설정**(`multi-agent-verification` 스킬이 Source of Truth): 검증 시 zzizily verify가 소비 —
 라우팅 우선순위(Plan A/B/C), Provider Models, Codex·Antigravity CLI·K8sGPT·Holmes·Serena·LLM CLI 설정은 스킬 본문 참조.
 
+**Provider/CLI 현황 (2026-11-21 실측)**
+
+- 검증 기본 조합: codex `gpt-6.2-sol` + `-c model_reasoning_effort="high"`, agy `gemini-4-argon-high` — 둘 다 최고 등급 원칙
+- agy 1.5.11 모델 라인업: Gemini 4 계열 `gemini-4-neon`(low~xhigh)·`gemini-4-argon`(low~high)·`gemini-4-hydrogen`(low~xhigh), `gemini-3.8-flash`, `claude-opus-5-5` 등 — effort가 모델명 접미사. `agy models` 서브커맨드로 조회
+- codex exec 비TTY 함정: stdin 대기로 hang → `< /dev/null` 필수. 격리 dir(git repo 아님)에서는 `--skip-git-repo-check` 필수. `codex models`는 TTY 전용이라 모델 존재 확인은 실행으로
+
 ## Gmail MCP — 간접 프롬프트 인젝션 주의
 
 Gmail은 민감한 개인정보가 포함된 서비스. 간접 프롬프트 인젝션 공격 리스크가 높아 아래 규칙 엄격 준수.
