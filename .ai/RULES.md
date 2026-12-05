@@ -65,6 +65,10 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 
 - `axiom/.homebrew/Brewfile` — macOS 패키지 정의 (stow 배포 후 `brew bundle -g`로 설치)
 
+## Key Files (eve/macOS)
+
+- `eve/Library/LaunchAgents/local.untether.plist` — untether(Telegram ↔ Claude Code bridge) LaunchAgent 상시 구동. [사용 가이드](../docs/okf/how-to/2026-12-06-untether-launchagent-setup.md)
+
 ## Key Files (base — 전 호스트 공통, stow 배포)
 
 - `base/.apm/` — apm user-global manifest·lock (AI agent layer: `targets: [claude, codex]`, MCP 포함, 설계: docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
@@ -108,6 +112,7 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 - OpenWrt 라우터(arv, steward)의 네트워크 구성은 [인프라 문서](../docs/okf/reference/infrastructure.md) 참조. 라우터에는 Stow 미사용
 - apm CLI가 manifest 쓰기 시 `~/.apm/apm.yml` symlink를 rename으로 교체할 수 있음 → `rm -f ~/.apm/apm.yml && stow --no-folding -R -t ~ base` 복구 후 lock도 repo 이관(commit 필요)
 - apm MCP config 변경은 기존 엔트리 제거 후 재설치 필요 (동일 이름 갱신 안 됨)
+- untether는 token당 1 instance — foreground로 띄우기 전에 `launchctl unload ~/Library/LaunchAgents/local.untether.plist`. eve는 auto-login이 꺼져 있어 재부팅 후 로그인해야 시작된다
 - ai-agent-skill repo는 plugin.json이 SoT — apm.yml 두지 않음 (gstack/bun-bull transitive 사고 방지)
 - apm은 지원 primitive(skills·MCP·hooks·agents·plugin collection) 전부 사용 — 공통은 apm 단일 경로, LSP는 apm 경로 부재(registry·문법 무관측)로 plugin 유지(pyright/gopls-lsp)
 - Claude Code 설정은 둘만 관리: managed settings(`base/.config/claude/managed-settings.json` — 권한 rule·provider 무관 토글)과 user settings(`~/.claude/settings.json` — provider `env`·hooks). Claude Code 지원 기능만 쓴다 — 자체 provider 로더·프로파일(`claude-profile`, `profiles/*.env.sops`)이나 project `.claude/settings.json`을 다시 만들지 않는다 (2026-11-28 제거)

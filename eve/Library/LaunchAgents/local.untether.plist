@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.untether</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/crong/.local/bin/untether</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/Users/crong/.local/bin:/opt/homebrew/bin:/Users/crong/.local/share/mise/shims:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>HOME</key>
+		<string>/Users/crong</string>
+		<key>LANG</key>
+		<string>ko_KR.UTF-8</string>
+		<key>LC_ALL</key>
+		<string>ko_KR.UTF-8</string>
+	</dict>
+	<key>WorkingDirectory</key>
+	<string>/Users/crong/git/claude</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/tmp/untether.log</string>
+	<key>StandardErrorPath</key>
+	<string>/tmp/untether.err</string>
+</dict>
+</plist>

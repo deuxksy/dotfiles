@@ -12,6 +12,7 @@
 - [ttyd LaunchAgent Setup](how-to/ttyd-brew-launchagent-setup.md) - macOS ttyd brew 설치 및 LaunchAgent 상시 실행, Tailscale 접속
 - [WebSSH2 OrbStack Setup](how-to/2026-11-06-webssh2-orbstack-setup.md) - axiom OrbStack WebSSH2 SSH 게이트웨이 구축 및 웹폰트 적용
 - [Project Optional MCP·plugin](how-to/2026-11-14-project-optional-mcp-plugin.md) - 프로젝트별 선택적 MCP·plugin snippet 카탈로그
+- [untether LaunchAgent Setup](how-to/2026-12-06-untether-launchagent-setup.md) - eve에서 untether(Telegram ↔ Claude Code bridge)를 LaunchAgent로 상시 실행
 
 ### 🟣 Explanation (설계 및 개념)
 - [GNU Stow Structure Design](explanation/2026-03-03-stow-structure-design.md) - multi-host Stow 패키지 레이아웃 설계 문서
