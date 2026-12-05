@@ -230,3 +230,6 @@ prefix_rule(pattern=["git", "add", "--", "ios/EcoAICollectors.xcodeproj/project.
 prefix_rule(pattern=["git", "diff", "HEAD", "--binary", "--", "ios/EcoAICollectors.xcodeproj/project.pbxproj"], decision="allow")
 prefix_rule(pattern=["git", "push", "origin", "refs/heads/release/1.4.2:refs/heads/release/1.4.2"], decision="allow")
 prefix_rule(pattern=["/bin/zsh", "-lc", "test \"$(git rev-parse 'stash@{0}')\" = 0f117ae9982986280d37bae413e7bba6567cd437 && git restore --source=HEAD --staged --worktree -- README.md cmd/statusline/main.go docs/okf/README.md docs/okf/how-to-guides/index.md docs/samples/README.md && git stash drop 'stash@{0}' && git status --short --branch && git stash list"], decision="allow")
+prefix_rule(pattern=["ln", "-s", "../../git/dotfiles/axiom/Library/LaunchAgents/local.untether.plist", "/Users/crong/Library/LaunchAgents/local.untether.plist"], decision="allow")
+prefix_rule(pattern=["/bin/zsh", "-lc", "pgrep -u \"$(id -u)\" -f '(^|[[:space:]/])untether([[:space:]]|$)'"], decision="allow")
+prefix_rule(pattern=["/bin/zsh", "-lc", "launchctl bootstrap gui/$(id -u) /Users/crong/Library/LaunchAgents/local.untether.plist"], decision="allow")
