@@ -10,8 +10,12 @@ else
 fi
 
 clauded () {
-        mkdir -p ~/.claude/logs
-        claude --debug --debug-file ~/.claude/logs/$(date +%y%m%d%H%M%S).log "$@"
+    mkdir -p ~/.claude/logs
+    claude --debug --debug-file ~/.claude/logs/$(date +%y%m%d%H%M%S).log "$@"
+}
+
+codexn () {
+    codex --no-daemon "$@"
 }
 
 alias grep='grep --color=auto'
