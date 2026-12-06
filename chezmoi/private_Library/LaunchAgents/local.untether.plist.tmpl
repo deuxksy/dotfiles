@@ -1,0 +1,6 @@
+{{- $host := default .chezmoi.hostname (get . "host") -}}
+{{- if eq $host "axiom" -}}
+{{- include ".chezmoitemplates/axiom/Library/LaunchAgents/local.untether.plist" -}}
+{{- else -}}
+{{- include ".chezmoitemplates/eve/Library/LaunchAgents/local.untether.plist" -}}
+{{- end -}}

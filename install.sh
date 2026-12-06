@@ -18,20 +18,22 @@ case "$HOST" in
   *) echo "install.sh: unknown host '$HOST'" >&2; exit 1 ;;
 esac
 
-if [[ "$HOST" == eve ]]; then
-  if [[ "$(hostname -s)" != eve ]]; then
-    echo "eve bootstrap requires the eve host" >&2
+if [[ "$HOST" == eve || "$HOST" == axiom ]]; then
+  if [[ "$(hostname -s)" != "$HOST" ]]; then
+    echo "$HOST bootstrap requires the $HOST host" >&2
     exit 1
   fi
-  if ! command -v chezmoi >/dev/null; then run brew install chezmoi; fi
   if [[ "$DRY_RUN" == "--dry-run" ]]; then
-    if command -v chezmoi >/dev/null; then python3 "$REPO/scripts/eve-dotfiles.py" --dry-run; fi
+    if ! command -v chezmoi >/dev/null; then
+      echo "$HOST dry-run requires chezmoi in PATH" >&2
+      exit 1
+    fi
+    python3 "$REPO/scripts/eve-dotfiles.py" --host "$HOST" --dry-run
     exit
   fi
-  python3 "$REPO/scripts/eve-dotfiles.py"
-  brew bundle -g
-  if ! command -v apm >/dev/null; then brew install apm; fi
-  chezmoi --source "$REPO/chezmoi" --override-data '{"host":"eve"}' apply --include=scripts
+  if ! command -v chezmoi >/dev/null; then brew install chezmoi; fi
+  python3 "$REPO/scripts/eve-dotfiles.py" --host "$HOST"
+  brew bundle --file "$HOME/.homebrew/Brewfile"
   exit
 fi
 

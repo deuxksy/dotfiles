@@ -22,7 +22,7 @@
 
 ## 채널 분리 원칙
 
-- **공통 hook-less 외부 skill · 공통 필수 MCP** → **`apm`** (`chezmoi/dot_apm/apm.yml`, `base/.apm/apm.yml` v2.0.0)
+- **공통 hook-less 외부 skill · 공통 필수 MCP** → **`apm`** (`chezmoi/.chezmoitemplates/apm/manifest.yaml`, `base/.apm/apm.yml` v2.0.0). `axiom`의 Serena는 기존 Codex·Claude 연결을 사용합니다.
 - **개인 skill 마켓플레이스 (`deuxksy/ai-agent-skill`)** → **네이티브 `@zzizily` 플러그인 단일화** (`/git:commit`, `/infra:packages` 등 네임스페이스 유지, `apm.yml` 중복 제거)
 - **hook 포함 plugin · LSP** → **각 에이전트 자체 채널** (Claude `enabledPlugins` / `settings.json`, Codex `config.toml`)
 - **에이전트 전용 MCP** → 해당 에이전트 설정에 직접 유지 (예: `statusline-tickets` → Codex `config.toml`)

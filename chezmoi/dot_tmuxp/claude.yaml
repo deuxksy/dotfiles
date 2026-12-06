@@ -1,0 +1,7 @@
+session_name: claude
+start_directory: "~"
+windows:
+  - window_name: claude
+    layout: main-vertical
+    panes:
+      - shell_command: claude --version

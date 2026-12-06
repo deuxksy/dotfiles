@@ -17,8 +17,8 @@ cm init
 echo 'unmanaged edit' > "$HOME/.zshrc"
 if run --dry-run; then exit 1; fi
 rm "$HOME/.zshrc"
-chezmoi -S "$repo/chezmoi" --override-data '{"host":"axiom"}' managed > "$sandbox/axiom"
-if grep -qx '.zshrc' "$sandbox/axiom"; then exit 1; fi
+chezmoi -S "$repo/chezmoi" --override-data '{"host":"auxo"}' managed > "$sandbox/auxo"
+if grep -qx '.zshrc' "$sandbox/auxo"; then exit 1; fi
 run --dry-run >/dev/null
 test ! -e "$HOME/.zshrc"
 run
@@ -28,7 +28,7 @@ test -x "$HOME/scripts/install_nvtools.sh"
 python3 -c 'import os, stat; assert stat.S_IMODE(os.stat(os.path.expanduser("~/.key")).st_mode) == 0o600'
 cm apply --include=scripts
 cm apply --include=scripts
-test "$(wc -l < "$HOME/apm.calls" | tr -d ' ')" = 1
+test ! -e "$HOME/apm.calls"
 run | grep -q 'up to date'
 backup=$(find "$HOME/.local/state/dotfiles-backups" -name manifest.json)
 cp "$HOME/.alias" "$sandbox/alias"

@@ -1,6 +1,6 @@
 # AI Project Rules
 
-Cross-platform dotfiles managed by chezmoi (eve) and GNU Stow, with sops encryption. Hosts/Hardware/Install → [README.md](../README.md)
+Cross-platform dotfiles managed by chezmoi (eve, axiom 전환 경로) and GNU Stow, with sops encryption. Hosts/Hardware/Install → [README.md](../README.md)
 
 ## Hosts
 
@@ -24,7 +24,8 @@ Cross-platform dotfiles managed by chezmoi (eve) and GNU Stow, with sops encrypt
 ./install.sh eve   # eve | axiom | bazzite | girl | auxo
 
 # 패키지 배포 (호스트에 맞게 선택)
-./install.sh eve --dry-run # eve 홈은 chezmoi로 배포
+./install.sh eve --dry-run   # eve 홈은 chezmoi로 배포
+./install.sh axiom --dry-run # axiom 홈 전환 사전 점검
 stow --no-folding -t ~ base girl     # SteamOS
 stow --no-folding -t ~ base auxo     # Raspberry Pi (Debian)
 stow --no-folding -t ~ base bazzite  # Bazzite (이전 mo 구성)
@@ -63,7 +64,7 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 
 ## Key Files (axiom/macOS)
 
-- `axiom/.homebrew/Brewfile` — macOS 패키지 정의 (stow 배포 후 `brew bundle -g`로 설치)
+- `axiom/.homebrew/Brewfile` — 전환 이전의 macOS 패키지 정의. 현재 배포 원본은 `chezmoi/`의 axiom Brewfile 템플릿이다.
 
 ## Key Files (eve/macOS)
 
@@ -85,7 +86,9 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 
 ## Key Files (chezmoi)
 
-- eve 홈은 `chezmoi/`가 원본이다. `./install.sh eve`로 배포하고 복구에는 생성된 백업을 사용한다. 시스템 Claude 설정 링크는 기존 base 파일을 참조한다.
+- eve와 axiom 홈의 배포 원본은 `chezmoi/`다. 해당 호스트에서 `./install.sh <host> --dry-run`으로 점검하고, `./install.sh <host>`로 적용한다. 복구에는 생성된 백업을 사용한다. 시스템 Claude 설정 링크는 기존 base 파일을 참조한다.
+- 공통 파일과 호스트별 템플릿이 같은 `chezmoi/` 소스에 있다. 예를 들어 `dot_tmux.conf`는 공통 원본이고, `dot_zshrc.tmpl`은 호스트에 맞는 `.chezmoitemplates/` 원본을 읽는다.
+- `axiom`과 `eve`의 chezmoi 배포에서는 `apm install -g`를 자동으로 호출하지 않는다.
 - `chezmoi/` — Claude, Codex, Antigravity, apm의 Source of Truth. [사용 가이드](../docs/okf/how-to/chezmoi-usage.md)
   - rule·설정은 이 디렉토리 사본에만 수정한다. `base/`의 같은 파일은 stow 배포 중인 호스트용 동결 사본이다 (2026-12-06 결정)
   - 배포는 경로 한정 `chezmoi --source ./chezmoi apply <path>` — 전체 `apply`는 agy 등이 로컬에서 갱신한 파일을 덮어쓴다
@@ -120,4 +123,4 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 - ai-agent-skill repo는 plugin.json이 SoT — apm.yml 두지 않음 (gstack/bun-bull transitive 사고 방지)
 - apm은 지원 primitive(skills·MCP·hooks·agents·plugin collection) 전부 사용 — 공통은 apm 단일 경로, LSP는 apm 경로 부재(registry·문법 무관측)로 plugin 유지(pyright/gopls-lsp)
 - Claude Code 설정은 둘만 관리: managed settings(`base/.config/claude/managed-settings.json` — 권한 rule·provider 무관 토글)과 user settings(`~/.claude/settings.json` — provider `env`·hooks). Claude Code 지원 기능만 쓴다 — 자체 provider 로더·프로파일(`claude-profile`, `profiles/*.env.sops`)이나 project `.claude/settings.json`을 다시 만들지 않는다 (2026-11-28 제거)
-- chezmoi로 배포한 호스트(eve)에서는 `base/`의 agent layer 파일이 실제 파일이라 `stow base <host>`가 conflict로 중단된다 — agent layer는 위 chezmoi 절의 경로 한정 `apply`로 배포한다
+- eve와 axiom에서는 chezmoi가 배치한 일반 파일과 `stow base <host>`가 충돌한다. 개별 설정은 위 chezmoi 절의 경로 한정 `apply`로 배포한다.

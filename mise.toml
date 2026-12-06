@@ -31,8 +31,9 @@ shell = "bash -c"
 run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
-if [[ "${usage_host:-$(hostname -s)}" == eve ]]; then
-  echo "eve deployment covered by test:chezmoi-eve"
+CHECK_HOST="${usage_host:-$(hostname -s)}"
+if [[ "$CHECK_HOST" == eve || "$CHECK_HOST" == axiom ]]; then
+  echo "$CHECK_HOST deployment covered by test:chezmoi-$CHECK_HOST"
   exit
 fi
 TMP_TARGET="$(mktemp -d)"
@@ -71,9 +72,13 @@ fi
 description = "Verify eve deployment in temporary homes"
 run = "bash tests/chezmoi-eve.sh"
 
+[tasks."test:chezmoi-axiom"]
+description = "Verify axiom deployment in temporary homes"
+run = "bash tests/chezmoi-axiom.sh"
+
 [tasks.verify]
 description = "Run all repository verification checks in parallel"
-depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-eve"]
+depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-eve", "test:chezmoi-axiom"]
 
 [tasks.doctor]
 description = "Check host dotfiles invariants (hooksPath, symlinks, sops, binaries)"
@@ -94,9 +99,10 @@ check() {
 }
 
 check "git core.hooksPath == .githooks" test "$(git config --get core.hooksPath 2>/dev/null || true)" = ".githooks"
-if [[ "$(hostname -s)" == eve ]]; then
+HOST="$(hostname -s)"
+if [[ "$HOST" == eve || "$HOST" == axiom ]]; then
   check "chezmoi available" command -v chezmoi
-  check "eve files deployed" python3 -c 'from pathlib import Path; import sys; sys.exit(not all(p.is_file() and not p.is_symlink() for p in (Path.home()/".apm/apm.yml",Path.home()/".zshrc")))'
+  check "$HOST files deployed" python3 -c 'from pathlib import Path; import sys; sys.exit(not all(p.is_file() and not p.is_symlink() for p in (Path.home()/".apm/apm.yml",Path.home()/".zshrc")))'
 else
 check "stow available" command -v stow
 check "~/.apm/apm.yml is symlink" test -L "$HOME/.apm/apm.yml"
@@ -143,7 +149,8 @@ shell = "bash -c"
 run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
-if [[ "$(hostname -s)" == eve ]]; then
+HOST="$(hostname -s)"
+if [[ "$HOST" == eve || "$HOST" == axiom ]]; then
   chezmoi --source "$STOW_DIR/chezmoi" status "$HOME/.apm/apm.yml" "$HOME/.apm/apm.lock.yaml"
   exit
 fi

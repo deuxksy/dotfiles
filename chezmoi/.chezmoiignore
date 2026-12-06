@@ -1,5 +1,7 @@
 .codex/rules/default.rules
-{{ if ne (default .chezmoi.hostname (get . "host")) "eve" -}}
+apm-install.sh
+{{ $host := default .chezmoi.hostname (get . "host") -}}
+{{ if not (has $host (list "eve" "axiom")) -}}
 .alias
 .apm/.gitignore
 .claude/.omc
@@ -20,4 +22,21 @@ Brewfile-sudo
 CLAUDE.md
 Library
 scripts
+{{ end -}}
+{{ if eq $host "axiom" -}}
+.config/opencode
+.config/shell_gpt/.gitignore
+.config/shell_gpt/cache
+{{ end -}}
+{{ if ne $host "axiom" -}}
+.claude/hooks
+.config/shell_gpt/.sgptrc.tailscale-zai
+.config/ttyd
+.config/webssh2
+.holmes
+.tmuxp/claude.yaml
+.tmuxp/codex.yaml
+.tmuxp/gemini.yaml
+.tmuxp/ttyd.yaml
+Library/LaunchAgents/local.ttyd.plist
 {{ end -}}

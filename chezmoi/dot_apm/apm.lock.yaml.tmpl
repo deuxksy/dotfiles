@@ -1,5 +1,18 @@
 {{- if eq (default .chezmoi.hostname (get . "host")) "eve" -}}
 {{ includeTemplate "apm/eve.lock.yaml" . -}}
+{{- else if eq (default .chezmoi.hostname (get . "host")) "axiom" -}}
+{{- $lock := includeTemplate "apm/default.lock.yaml" . | fromYaml -}}
+{{- $deployments := list -}}
+{{- range $lock.deployments -}}
+{{- if not (and (eq .target "mcp") (eq .value "serena")) -}}
+{{- $deployments = append $deployments . -}}
+{{- end -}}
+{{- end -}}
+{{- $_ := set $lock "deployments" $deployments -}}
+{{- $_ := unset $lock "mcp_servers" -}}
+{{- $_ := unset $lock "mcp_configs" -}}
+{{- $_ := unset $lock "mcp_target_servers" -}}
+{{- $lock | toYaml -}}
 {{- else -}}
 {{ includeTemplate "apm/default.lock.yaml" . -}}
 {{- end -}}

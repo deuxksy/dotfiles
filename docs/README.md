@@ -12,7 +12,7 @@
 ## 🧭 Diátaxis 4분면 문서 인덱스
 
 ### 🟢 Tutorials (시작하기)
-- [Root Install Guide](../README.md#install) - 호스트별 Stow 배포 및 패키지 설치
+- [Root Install Guide](../README.md#install) - 호스트별 chezmoi·Stow 배포 및 패키지 설치
 - [Windows Setup Guide](../windows/README.md) - Windows 환경 PowerShell 배포 및 테스트
 
 ### 🟡 How-To Guides (사용 및 조치)

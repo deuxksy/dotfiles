@@ -1,0 +1,6 @@
+{{- $host := default .chezmoi.hostname (get . "host") -}}
+{{- if eq $host "axiom" -}}
+{{- include ".chezmoitemplates/axiom/.zshrc" -}}
+{{- else -}}
+{{- include ".chezmoitemplates/eve/.zshrc" -}}
+{{- end -}}

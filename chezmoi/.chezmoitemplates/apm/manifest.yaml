@@ -8,7 +8,7 @@ targets:
 dependencies:
   apm:
     - git: vercel-labs/skills
-  mcp:
+{{ if ne (default .chezmoi.hostname (get . "host")) "axiom" }}  mcp:
     - name: serena
       registry: false
       transport: stdio
@@ -17,5 +17,6 @@ dependencies:
         - start-mcp-server
         - --context=claude-code
         - --project-from-cwd
+{{ end -}}
 includes: auto
 scripts: {}
