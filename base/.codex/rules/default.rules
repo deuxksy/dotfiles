@@ -233,3 +233,4 @@ prefix_rule(pattern=["/bin/zsh", "-lc", "test \"$(git rev-parse 'stash@{0}')\" =
 prefix_rule(pattern=["ln", "-s", "../../git/dotfiles/axiom/Library/LaunchAgents/local.untether.plist", "/Users/crong/Library/LaunchAgents/local.untether.plist"], decision="allow")
 prefix_rule(pattern=["/bin/zsh", "-lc", "pgrep -u \"$(id -u)\" -f '(^|[[:space:]/])untether([[:space:]]|$)'"], decision="allow")
 prefix_rule(pattern=["/bin/zsh", "-lc", "launchctl bootstrap gui/$(id -u) /Users/crong/Library/LaunchAgents/local.untether.plist"], decision="allow")
+prefix_rule(pattern=["env", "-u", "ANTHROPIC_API_KEY", "-u", "ANTHROPIC_AUTH_TOKEN", "-u", "ANTHROPIC_BASE_URL", "-u", "ANTHROPIC_MODEL", "timeout", "35s", "claude", "-p", "Reply with exactly OK.", "--setting-sources", "user", "--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}", "--tools", "", "--no-session-persistence", "--output-format", "json"], decision="allow")
