@@ -35,12 +35,15 @@
 - 보안 점검: `git commit` 전 파일들에 보안 취약 확인
 - 커밋 메시지: [Conventional Commits](https://www.conventionalcommits.org) 따른다
   - 커밋 말머리는 영어로 작성, 메시지는 한국어로 작성
-- [Semantic Versioning 2.0.0](https://semver.org/) 을 사용 한다.
+- 버전 정책: [Semantic Versioning 2.0.0](https://semver.org/) 을 사용 한다. 단, 아래 대안도 제안 한다
+  - timestamp 방식([CalVer](https://calver.org/), `YYYY.MM.DD`): 날짜로 배포를 구분하는 프로젝트 — 예: `2026.12.01`
+  - versionNumber(증가하는 build 번호): 매일 배포하거나 모바일 app처럼 배포마다 번호가 올라가야 할 때 — Android `versionCode`, iOS `CFBundleVersion`. 사용자에게 보이는 버전은 따로 둔다
 
 ## Package Managers
 
 - System Package Manager: `apt`, `dnf`, `brew`, `nix` 우선 — 가능하면 OS 패키지 매니저로 설치
 - `SDK` 관리는 `mise` 를 사용 한다. 단, NixOS(mo)에서는 mise를 사용하지 않음 — 모든 도구는 Nix 패키지로 관리
+- 프로젝트에 `mise.toml` 이 있으면 프로젝트에서 사용하는 모든 CLI 를 `[tools]` 에 등록·갱신 한다 (`mise use <cli>`)
 - `Node Package Manager`는 `pnpm`, `pnpx` 를 사용 한다. 단, NixOS(mo)에서는 `npm install -g` 불가 — pnpm 글로벌 사용
 - `Python Package Manager`는 `uv`, `uvx` 를 사용 한다.
 - `AI Agent Package Manager`는 `apm` (`apm.yml`, `apm.lock.yaml`)을 사용 한다 — rules·skills·MCP 의존성 관리 및 배포 (프로젝트 단위: root `apm.yml`, user-global: dotfiles `base/.apm/`)
