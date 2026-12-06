@@ -30,6 +30,8 @@
 - [x] ~~`dot_config/claude/profiles/` (`*.env.sops`) 복호화·배치 검증~~ — 2026-11-28 제거 (Claude Code 지원 기능 아님, provider 설정은 `settings.json` `env` 블록으로)
 - [x] `eve`(macOS)에서 `chezmoi diff` 및 `chezmoi apply` 실검증
 
+2026-12-06 **eve** 홈의 공통·호스트별 설정 85개를 chezmoi로 배포했다. 다른 호스트는 아래 단계에서 별도로 검증한다.
+
 ## Phase 2: `base/` 공통 POSIX 설정 이관
 
 - [ ] 셸 설정 이관 (`.zshrc`, `.alias`, `.function`, `.path`)

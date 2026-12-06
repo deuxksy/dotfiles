@@ -1,0 +1,17 @@
+- model_id: qwen3.8-max
+  model_name: qwen3.8-max
+  api_base: "http://ai.bun-bull.ts.net/v1"
+  api_key_name: default
+  aliases: ["alibaba", "qwen", "max"]
+
+- model_id: qwen3.8-flash
+  model_name: qwen3.8-flash
+  api_base: "http://ai.bun-bull.ts.net/v1"
+  api_key_name: default
+  aliases: ["flash", "fast"]
+
+- model_id: qwen3.8-27b
+  model_name: qwen3.8-27b
+  api_base: "http://ai.bun-bull.ts.net/v1"
+  api_key_name: train02
+  aliases: ["train02", "local-qwen"]

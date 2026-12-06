@@ -1,6 +1,6 @@
 # AI Project Rules
 
-Cross-platform dotfiles managed by GNU Stow with sops encryption. Hosts/Hardware/Install → [README.md](../README.md)
+Cross-platform dotfiles managed by chezmoi (eve) and GNU Stow, with sops encryption. Hosts/Hardware/Install → [README.md](../README.md)
 
 ## Hosts
 
@@ -24,7 +24,7 @@ Cross-platform dotfiles managed by GNU Stow with sops encryption. Hosts/Hardware
 ./install.sh eve   # eve | axiom | bazzite | girl | auxo
 
 # 패키지 배포 (호스트에 맞게 선택)
-stow --no-folding -t ~ base eve
+./install.sh eve --dry-run # eve 홈은 chezmoi로 배포
 stow --no-folding -t ~ base girl     # SteamOS
 stow --no-folding -t ~ base auxo     # Raspberry Pi (Debian)
 stow --no-folding -t ~ base bazzite  # Bazzite (이전 mo 구성)
@@ -83,8 +83,9 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 - `base/.codex/AGENTS.md` — Codex 에이전트 오케스트레이션 설정
 - `base/.codex/rules/` — Codex 규칙 파일
 
-## Key Files (chezmoi Phase 1)
+## Key Files (chezmoi)
 
+- eve 홈은 `chezmoi/`가 원본이다. `./install.sh eve`로 배포하고 복구에는 생성된 백업을 사용한다. 시스템 Claude 설정 링크는 기존 base 파일을 참조한다.
 - `chezmoi/` — Claude, Codex, Antigravity, apm의 Source of Truth. [사용 가이드](../docs/okf/how-to/chezmoi-usage.md)
   - rule·설정은 이 디렉토리 사본에만 수정한다. `base/`의 같은 파일은 stow 배포 중인 호스트용 동결 사본이다 (2026-12-06 결정)
   - 배포는 경로 한정 `chezmoi --source ./chezmoi apply <path>` — 전체 `apply`는 agy 등이 로컬에서 갱신한 파일을 덮어쓴다

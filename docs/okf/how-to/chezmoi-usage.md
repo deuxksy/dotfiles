@@ -1,29 +1,23 @@
 # Chezmoi Usage Guide
 
-이 저장소에서 `chezmoi`로 dotfiles(현재 Phase 1: `claude`, `codex`, `agy`, `apm`)를 관리하는 기본 사용법입니다.
+## eve 홈 설치와 이전
 
-> 전환 기간 중에는 저장소 내 `chezmoi/` 디렉토리를 소스로 사용하므로 `--source ./chezmoi` 옵션을 함께 사용합니다.
-
-## 1. 초기 설정 및 적용
+저장소 루트에서 실행한다. 일반 파일의 로컬 수정 또는 예상 밖 링크가 발견되면 해당 경로를 확인한 뒤 다시 실행한다.
 
 ```bash
-cd ~/git/dotfiles
-
-# 1) 호스트/OS 설정 초기화 (~/.config/chezmoi/chezmoi.toml 생성)
-chezmoi --source ./chezmoi init
-
-# 2) 홈 디렉토리에 적용될 변경 사항 미리보기
-chezmoi --source ./chezmoi diff
-
-# 3) 실제 홈 디렉토리에 반영 (apm.yml 변경 시 apm install -g 자동 실행)
-chezmoi --source ./chezmoi apply
+./install.sh eve --dry-run
+./install.sh eve
+chezmoi --source ./chezmoi status
 ```
 
-기존 Stow symlink를 덮어써야 할 때는 `--force`를 붙입니다:
+전환 시 출력한 백업 경로로 기존 파일과 링크를 복구한다. 복구 후 새로 생성된 빈 상위 디렉터리는 남을 수 있다.
 
 ```bash
-chezmoi --source ./chezmoi apply --force
+python3 scripts/eve-dotfiles.py --restore "$HOME/.local/state/dotfiles-backups/<백업 이름>"
 ```
+
+다른 호스트에서는 기존 설치 절차를 따른다. Phase 1의 개별 파일을 반영할 때는 `chezmoi --source ./chezmoi apply <대상 경로>`를 사용한다.
+eve의 apm lock은 apm 실행 결과를 검토해 `chezmoi/.chezmoitemplates/apm/eve.lock.yaml`에 반영한다.
 
 ## 2. 로컬 변경 사항 저장소로 역반영 (`re-add`)
 
@@ -31,7 +25,7 @@ chezmoi --source ./chezmoi apply --force
 
 ```bash
 # 특정 파일만 저장소(chezmoi/)로 역반영
-chezmoi --source ./chezmoi re-add ~/.apm/apm.lock.yaml
+chezmoi --source ./chezmoi re-add ~/.alias
 
 # 변경된 관리 대상 전체 역반영
 chezmoi --source ./chezmoi re-add

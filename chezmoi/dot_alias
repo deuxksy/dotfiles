@@ -1,0 +1,26 @@
+# eza as ls replacement
+if command -v eza &> /dev/null; then
+    alias ls='eza --icons=always'
+    alias ll='eza -alhF --header --icons=always --group-directories-first --octal-permissions --git'
+    alias la='eza -alhF --header --icons=always --group-directories-first --octal-permissions --total-size'
+    alias lt='eza -T --icons=always --level=2'
+else
+    alias ls='ls -G'
+    alias ll='ls -alfh'
+fi
+
+alias grep='grep --color=auto'
+alias vi='nvim'
+alias vim='nvim'
+alias gw="glow"
+
+# claude debug — 로그는 ~/.claude/logs/log-YYMMDDhhmmss.log 에 파일로 남김
+clauded() {
+  mkdir -p ~/.claude/logs
+  claude --debug --debug-file ~/.claude/logs/log-$(date +%y%m%d%H%M%S).log "$@"
+}
+
+codexd() {
+  mkdir -p ~/.codex/logs
+  codex -c "log_dir='$HOME/.codex/logs'" "$@"
+}

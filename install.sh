@@ -18,6 +18,23 @@ case "$HOST" in
   *) echo "install.sh: unknown host '$HOST'" >&2; exit 1 ;;
 esac
 
+if [[ "$HOST" == eve ]]; then
+  if [[ "$(hostname -s)" != eve ]]; then
+    echo "eve bootstrap requires the eve host" >&2
+    exit 1
+  fi
+  if ! command -v chezmoi >/dev/null; then run brew install chezmoi; fi
+  if [[ "$DRY_RUN" == "--dry-run" ]]; then
+    if command -v chezmoi >/dev/null; then python3 "$REPO/scripts/eve-dotfiles.py" --dry-run; fi
+    exit
+  fi
+  python3 "$REPO/scripts/eve-dotfiles.py"
+  brew bundle -g
+  if ! command -v apm >/dev/null; then brew install apm; fi
+  chezmoi --source "$REPO/chezmoi" --override-data '{"host":"eve"}' apply --include=scripts
+  exit
+fi
+
 echo "==> [1/5] stow 배포: ${PKGS[*]}"
 run mkdir -p "$HOME/.apm" "$HOME/.claude"
 run stow --no-folding -d "$REPO" -t ~ "${PKGS[@]}"

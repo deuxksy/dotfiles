@@ -1,1 +1,23 @@
 .codex/rules/default.rules
+{{ if ne (default .chezmoi.hostname (get . "host")) "eve" -}}
+.alias
+.apm/.gitignore
+.claude/.omc
+.codex/system-config.toml
+.config
+.function
+.gitconfig
+.gitconfig.local
+.homebrew
+.key
+.path
+.ssh
+.tmux.conf
+.tmuxp
+.wezterm.lua
+.zshrc
+Brewfile-sudo
+CLAUDE.md
+Library
+scripts
+{{ end -}}

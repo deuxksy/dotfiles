@@ -1,0 +1,93 @@
+lockfile_version: '4'
+apm_version: 0.39.1
+manifest_targets:
+- claude
+- codex
+dependencies:
+- repo_url: vercel-labs/skills
+  name: skills
+  host: github.com
+  resolved_commit: 7407f3893ad4dceab546ac002c3ef806e4000c73
+  version: unknown
+  package_type: skill_bundle
+  deployed_files:
+  - .agents/skills/find-skills
+  - .agents/skills/find-skills/SKILL.md
+  - .claude/skills/find-skills
+  - .claude/skills/find-skills/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+    .claude/skills/find-skills/SKILL.md: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+  content_hash: sha256:a320665b329c0eb049cf0edcd7856a2a401a5356f3897b3c1f35db0bdcfaf875
+deployments:
+- kind: project-relative
+  target: claude
+  value: .claude/skills/find-skills
+  runtime: null
+  scope: user
+  owners:
+  - vercel-labs/skills
+  active_owner: vercel-labs/skills
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/find-skills/SKILL.md
+  runtime: null
+  scope: user
+  owners:
+  - vercel-labs/skills
+  active_owner: vercel-labs/skills
+  content_hash: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+- kind: project-relative
+  target: codex
+  value: .agents/skills/find-skills
+  runtime: null
+  scope: user
+  owners:
+  - vercel-labs/skills
+  active_owner: vercel-labs/skills
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/find-skills/SKILL.md
+  runtime: null
+  scope: user
+  owners:
+  - vercel-labs/skills
+  active_owner: vercel-labs/skills
+  content_hash: sha256:c00eeea0e13e74fe4a9d84ba0a8542205a1b736d65f13134fe1a6647eb14976f
+- kind: uri
+  target: mcp
+  value: serena
+  runtime: claude
+  scope: user
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:828212fc606c7e6648599a0252e6c2f099fdbbe19f65c1c6ac4044ea64d9836e
+- kind: uri
+  target: mcp
+  value: serena
+  runtime: codex
+  scope: user
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:8a39f487a26463faecf3058b4b56c258922e325de21ed0a33584d95e45b5d0ef
+mcp_servers:
+- serena
+mcp_configs:
+  serena:
+    name: serena
+    transport: stdio
+    args:
+    - start-mcp-server
+    - --context=claude-code
+    - --project-from-cwd
+    registry: false
+    command: serena
+mcp_target_servers:
+  claude:
+  - serena
+  codex:
+  - serena

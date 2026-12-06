@@ -1,0 +1,5 @@
+{{- if eq (default .chezmoi.hostname (get . "host")) "eve" -}}
+{{ includeTemplate "apm/eve.lock.yaml" . -}}
+{{- else -}}
+{{ includeTemplate "apm/default.lock.yaml" . -}}
+{{- end -}}

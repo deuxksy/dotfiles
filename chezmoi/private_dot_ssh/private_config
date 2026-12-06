@@ -1,0 +1,36 @@
+Include /Users/crong/.colima/ssh_config
+
+# Added by OrbStack: 'orb' SSH host for Linux machines
+# This only works if it's at the top of ssh_config (before any Host blocks).
+# This won't be added again if you remove it.
+Include ~/.orbstack/ssh/config
+
+Host *
+  LogLevel error
+  StrictHostKeyChecking no
+  ServerAliveInterval 120
+  ForwardAgent yes
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/.ssh/id_rsa
+
+Host axiom mo walle
+  HostName %h.bun-bull.ts.net
+  User crong
+
+Host girl
+  HostName %h.bun-bull.ts.net
+  User deck
+
+Host arv steward heritage
+  Hostname %h.bun-bull.ts.net
+  User root
+
+Host lt brla
+  Hostname %h.bun-bull.ts.net
+  User ubuntu
+
+Host lgtv
+  HostName 192.168.221.150
+  User root

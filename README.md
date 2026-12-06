@@ -17,7 +17,7 @@ macOS, SteamOS, Debian, Windows 등 이종 운영체제 환경을 GNU Stow 및 s
 | Host | Model | OS | Config | Role |
 | :--- | :--- | :--- | :--- | :--- |
 | axiom | Mac Studio | macOS | stow: `base` + `axiom` | Local LLM 서버 (LM Studio, MLX) + 개발 |
-| eve | Mac mini | macOS | stow: `base` + `eve` | iOS/AOS 개발 전용 |
+| eve | Mac mini | macOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | iOS/AOS 개발 전용 |
 | walle | AOOSTAR WTR R1 | Proxmox (Debian) | stow: `base` + `walle` | Homelab 서버 (K8s, VM) |
 | girl | Steam Deck | SteamOS | stow: `base` + `girl` | 휴대용 서버 / 게임·개발 |
 | auxo | Raspberry Pi 3 Model B | Debian 13 (trixie) | stow: `base` + `auxo` | 휴대용 헤드리스 서버 |
