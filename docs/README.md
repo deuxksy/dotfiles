@@ -16,14 +16,14 @@
 - [Windows Setup Guide](../windows/README.md) - Windows 환경 PowerShell 배포 및 테스트
 
 ### 🟡 How-To Guides (사용 및 조치)
-- [Stow Adopt Guide](../README.md#stow-adopt) - 기존 dotfiles 패키지화 및 심볼릭 링크 전환
+- [Chezmoi Usage Guide](okf/how-to/chezmoi-usage.md) - `chezmoi` 초기화, 적용(`apply`), 역반영(`re-add`) 및 주요 명령어
+- [GNU Stow Usage Guide](okf/how-to/stow-usage.md) - `walle`·`auxo`·`bazzite` Stow 배포, adopt 및 복구 절차
 - [sops Key Encryption Plan](okf/how-to/2026-04-03-sops-key-encryption-implementation.md) - sops/age 암호화 키 적용 및 복호화 절차
 - [NixOS Fcitx5 Setup](okf/how-to/fcitx5-wayland-kde.md) - NixOS KDE Wayland 환경 Fcitx5 한글 입력기 설정
 - [Bazzite Fcitx5 Setup](okf/how-to/bazzite-fcitx5-hangul-setup.md) - Bazzite KDE Wayland 환경 Fcitx5 한글 입력기 설정
 - [ttyd LaunchAgent Setup](okf/how-to/ttyd-brew-launchagent-setup.md) - macOS ttyd brew 설치 및 LaunchAgent 상시 실행, Tailscale 접속
 - [WebSSH2 OrbStack Setup](okf/how-to/2026-11-06-webssh2-orbstack-setup.md) - axiom OrbStack WebSSH2 SSH 게이트웨이 구축 및 웹폰트 적용
 - [Project Optional MCP·plugin](okf/how-to/2026-11-14-project-optional-mcp-plugin.md) - 프로젝트별 선택적 MCP·plugin snippet 카탈로그
-- [Chezmoi Usage Guide](okf/how-to/chezmoi-usage.md) - `chezmoi` 초기화, 적용(`apply`), 역반영(`re-add`) 및 주요 명령어
 
 ### 🔵 Reference (참조 자료)
 - [Main README](../README.md) - 프로젝트 개요, 호스트별 구성 및 설치 방법

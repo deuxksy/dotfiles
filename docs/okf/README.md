@@ -6,6 +6,7 @@
 
 ### 🟡 How-To Guides (사용 및 조치)
 - [chezmoi 사용 가이드](./how-to/chezmoi-usage.md) - 설정 변경 미리보기, 적용 및 역반영
+- [GNU Stow 사용 가이드](./how-to/stow-usage.md) - `walle`·`auxo`·`bazzite` Stow 배포, adopt 및 복구 절차
 - [sops Key Encryption Plan](how-to/2026-04-03-sops-key-encryption-implementation.md) - sops/age 암호화 키 적용 및 복호화 절차
 - [Bazzite Fcitx5 Setup](how-to/bazzite-fcitx5-hangul-setup.md) - Bazzite KDE Wayland 환경 Fcitx5 한글 입력기 설정
 - [NixOS Fcitx5 Setup](how-to/fcitx5-wayland-kde.md) - NixOS KDE Wayland 환경 Fcitx5 한글 입력기 설정
