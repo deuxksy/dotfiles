@@ -20,9 +20,17 @@ zzizily plugin의 `verify` 컴포넌트(skill + subagent)로 이관됨.
   - `llm -t audit` (Kimi): 시스템 아키텍처/기획/엣지케이스 심층 추론 감사
 
 - Codex: MCP 설정·파라미터 → 아래 `## Codex` 섹션
-- Antigravity: CLI 사용법·모델 → 아래 `## Antigravity CLI` 섹션
-- LLM CLI: Aperture Alibaba/Kimi 교차 검증 → 아래 `## LLM CLI` 섹션
 - Holmes/Serena: 도메인 에이전트 → 아래 각 섹션
+
+## Antigravity Subagent (Superpowers)
+
+`subagent-driven-development` 등 Superpowers 실행 시 `invoke_subagent`의 `Model` 파라미터는 태스크 난이도에 따라 분배한다.
+
+| 태스크 성격 | `Model` 파라미터 | 비고 |
+| :--- | :--- | :--- |
+| 단순 구현 / 보일러플레이트 / 단위 테스트 | `flash` | Plan이 구체적일 때 빠른 병렬 처리 |
+| 일반 / 복합 기능 구현 | `inherit` | 메인 세션 모델 유지 |
+| 핵심 아키텍처 / 디버깅 / 코드 리뷰 | `pro` | `requesting-code-review`, `systematic-debugging` 등 |
 
 ## Codex (MCP + Bash Hybrid)
 
@@ -49,7 +57,6 @@ GPT-5.6 세대는 번호(5.6)가 세대, 이름(Sol/Terra/Luna)이 영구 capabi
 | `gpt-5.6-sol`   | 기본, 복잡한 분석/설계 (플래그십, agentic)     |
 | `gpt-5.6-terra` | 표준 작업, 비용 효율 (GPT-5.5 성능, 절반 비용) |
 | `gpt-5.6-luna`  | 빠른 검증, 대용량 작업 (최저비용·최고속)       |
-| `gpt-5.5`       | 레거시                                         |
 
 ### Use Cases
 

@@ -73,7 +73,7 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 
 - `base/.apm/` — apm user-global manifest·lock (AI agent layer: `targets: [claude, codex]`, MCP 포함, 설계: docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
 - `base/.config/claude/managed-settings.json` — Claude Code managed settings(권한 rule + provider 무관 토글). 시스템 경로 `/Library/Application Support/ClaudeCode/managed-settings.json`이 symlink로 가리킴. provider 설정(token·base URL·모델 매핑)은 `~/.claude/settings.json`의 `env` 블록에 둔다
-- `base/.claude/rules/`에 6개 규칙 파일 (00~05) — profile, operations, verification, coding, documentation, multi-agent
+- `base/.claude/rules/`에 6개 규칙 파일 (00~05) — profile, operations, verification, coding, documentation, multi-agent. `chezmoi/`에도 있는 파일은 동결 사본 — 수정은 아래 `chezmoi/` 절의 사본에만 한다
 - `base/CLAUDE.md`, `base/.claude/CLAUDE.md`는 각각 `~/CLAUDE.md`, `~/.claude/CLAUDE.md`로 Stow 배포
 - `base/.gemini/rules/`에 6개 규칙 파일 (00~05) — Gemini 공통 규칙
 - `base/.gemini/antigravity-cli/settings.json` — Antigravity CLI 설정
@@ -85,7 +85,10 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 
 ## Key Files (chezmoi Phase 1)
 
-- `chezmoi/` — Claude, Codex, Antigravity, apm 배포 소스. [사용 가이드](../docs/okf/how-to/chezmoi-usage.md)
+- `chezmoi/` — Claude, Codex, Antigravity, apm의 Source of Truth. [사용 가이드](../docs/okf/how-to/chezmoi-usage.md)
+  - rule·설정은 이 디렉토리 사본에만 수정한다. `base/`의 같은 파일은 stow 배포 중인 호스트용 동결 사본이다 (2026-12-06 결정)
+  - 배포는 경로 한정 `chezmoi --source ./chezmoi apply <path>` — 전체 `apply`는 agy 등이 로컬에서 갱신한 파일을 덮어쓴다
+  - `.codex/rules/default.rules`는 호스트별 승인 기록이라 관리 제외 (`chezmoi/.chezmoiignore`)
 
 ## Key Files (Windows — kyolim, ava)
 
@@ -116,3 +119,4 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 - ai-agent-skill repo는 plugin.json이 SoT — apm.yml 두지 않음 (gstack/bun-bull transitive 사고 방지)
 - apm은 지원 primitive(skills·MCP·hooks·agents·plugin collection) 전부 사용 — 공통은 apm 단일 경로, LSP는 apm 경로 부재(registry·문법 무관측)로 plugin 유지(pyright/gopls-lsp)
 - Claude Code 설정은 둘만 관리: managed settings(`base/.config/claude/managed-settings.json` — 권한 rule·provider 무관 토글)과 user settings(`~/.claude/settings.json` — provider `env`·hooks). Claude Code 지원 기능만 쓴다 — 자체 provider 로더·프로파일(`claude-profile`, `profiles/*.env.sops`)이나 project `.claude/settings.json`을 다시 만들지 않는다 (2026-11-28 제거)
+- chezmoi로 배포한 호스트(eve)에서는 `base/`의 agent layer 파일이 실제 파일이라 `stow base <host>`가 conflict로 중단된다 — agent layer는 위 chezmoi 절의 경로 한정 `apply`로 배포한다

@@ -1,9 +1,9 @@
 {
-  "agentMode": "accept-edits",
   "allowNonWorkspaceAccess": true,
-  "artifactReviewPolicy": "agent-decides",
+  "altScreenMode": "always",
+  "artifactReviewPolicy": "always-proceed",
   "editor": "vim",
-  "model": "Gemini 3.8 Flash (Medium)",
+  "model": "Orchestrator (Neon)",
   "notifications": true,
   "permissions": {
     "allow": [
@@ -26,8 +26,6 @@
       "mcp(serena/get_current_config)"
     ],
     "deny": [
-      "command(rm -rf /)",
-      "command(rm -rf /*)",
       "command(rm -rf ~)",
       "command(rm -rf ~/*)",
       "command(rm -rf $HOME)",
@@ -61,7 +59,7 @@
     "command": "statusline --cli=auto",
     "enabled": true
   },
-  "toolPermission": "proceed-in-sandbox",
+  "toolPermission": "always-proceed",
   "trustedWorkspaces": [
     "/Users/crong",
     "/Users/crong/git/homelab",
@@ -78,6 +76,9 @@
     "/Users/crong/.claude",
     "/Users/crong/git",
     "/Users/crong/git/dotfiles/mo",
-    "/Users/crong/git/SM8600PUA"
-  ]
+    "/Users/crong/git/SM8600PUA",
+    "/Users/crong/git/AriaDM",
+    "/Users/crong/git/cloudflare-dns"
+  ],
+  "verbosity": "low"
 }
