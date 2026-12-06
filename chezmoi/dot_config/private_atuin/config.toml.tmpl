@@ -1,6 +1,8 @@
 {{- $host := default .chezmoi.hostname (get . "host") -}}
 {{- if eq $host "axiom" -}}
 {{- include ".chezmoitemplates/axiom/.config/atuin/config.toml" -}}
+{{- else if eq $host "girl" -}}
+{{- include ".chezmoitemplates/girl/.config/atuin/config.toml" -}}
 {{- else -}}
 {{- include ".chezmoitemplates/eve/.config/atuin/config.toml" -}}
 {{- end -}}

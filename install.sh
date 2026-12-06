@@ -18,7 +18,7 @@ case "$HOST" in
   *) echo "install.sh: unknown host '$HOST'" >&2; exit 1 ;;
 esac
 
-if [[ "$HOST" == eve || "$HOST" == axiom ]]; then
+if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl ]]; then
   if [[ "$(hostname -s)" != "$HOST" ]]; then
     echo "$HOST bootstrap requires the $HOST host" >&2
     exit 1
@@ -33,7 +33,9 @@ if [[ "$HOST" == eve || "$HOST" == axiom ]]; then
   fi
   if ! command -v chezmoi >/dev/null; then brew install chezmoi; fi
   python3 "$REPO/scripts/eve-dotfiles.py" --host "$HOST"
-  brew bundle --file "$HOME/.homebrew/Brewfile"
+  if [[ "$HOST" != girl ]]; then
+    brew bundle --file "$HOME/.homebrew/Brewfile"
+  fi
   exit
 fi
 
@@ -50,7 +52,7 @@ fi
 echo "==> [2/5] brew bundle (brew 있는 호스트)"
 if command -v brew >/dev/null 2>&1; then
   run brew bundle -g
-elif [[ "$HOST" == "girl" || "$HOST" == "auxo" ]]; then
+elif [[ "$HOST" == "auxo" ]]; then
   echo "    (brew 없음 — mise/apt는 수동, apm은 다음 단계에서 curl 설치)"
 fi
 

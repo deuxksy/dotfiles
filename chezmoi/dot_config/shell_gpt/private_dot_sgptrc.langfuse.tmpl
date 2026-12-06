@@ -1,6 +1,8 @@
 {{- $host := default .chezmoi.hostname (get . "host") -}}
 {{- if eq $host "axiom" -}}
 {{- include ".chezmoitemplates/axiom/.config/shell_gpt/.sgptrc.langfuse" -}}
+{{- else if eq $host "girl" -}}
+{{- include ".chezmoitemplates/girl/.config/shell_gpt/.sgptrc.langfuse" -}}
 {{- else -}}
 {{- include ".chezmoitemplates/eve/.config/shell_gpt/.sgptrc.langfuse" -}}
 {{- end -}}

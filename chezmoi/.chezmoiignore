@@ -1,7 +1,7 @@
 .codex/rules/default.rules
 apm-install.sh
 {{ $host := default .chezmoi.hostname (get . "host") -}}
-{{ if not (has $host (list "eve" "axiom")) -}}
+{{ if not (has $host (list "eve" "axiom" "girl")) -}}
 .alias
 .apm/.gitignore
 .claude/.omc
@@ -16,8 +16,11 @@ apm-install.sh
 .ssh
 .tmux.conf
 .tmuxp
+.wakatime.cfg
 .wezterm.lua
+.zshenv
 .zshrc
+Brewfile
 Brewfile-sudo
 CLAUDE.md
 Library
@@ -28,9 +31,18 @@ scripts
 .config/shell_gpt/.gitignore
 .config/shell_gpt/cache
 {{ end -}}
+{{ if eq $host "girl" -}}
+.config/opencode
+.config/shell_gpt/.gitignore
+.config/shell_gpt/.sgptrc.aperture
+.config/shell_gpt/cache
+.homebrew
+.tmuxp/default.yaml
+Brewfile-sudo
+Library
+{{ end -}}
 {{ if ne $host "axiom" -}}
 .claude/hooks
-.config/shell_gpt/.sgptrc.tailscale-zai
 .config/ttyd
 .config/webssh2
 .holmes
@@ -39,4 +51,13 @@ scripts
 .tmuxp/gemini.yaml
 .tmuxp/ttyd.yaml
 Library/LaunchAgents/local.ttyd.plist
+{{ end -}}
+{{ if not (has $host (list "axiom" "girl")) -}}
+.config/shell_gpt/.sgptrc.tailscale-zai
+{{ end -}}
+{{ if ne $host "girl" -}}
+.tmuxp/work.yaml
+.wakatime.cfg
+.zshenv
+Brewfile
 {{ end -}}

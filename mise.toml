@@ -32,7 +32,7 @@ run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
 CHECK_HOST="${usage_host:-$(hostname -s)}"
-if [[ "$CHECK_HOST" == eve || "$CHECK_HOST" == axiom ]]; then
+if [[ "$CHECK_HOST" == eve || "$CHECK_HOST" == axiom || "$CHECK_HOST" == girl ]]; then
   echo "$CHECK_HOST deployment covered by test:chezmoi-$CHECK_HOST"
   exit
 fi
@@ -76,9 +76,13 @@ run = "bash tests/chezmoi-eve.sh"
 description = "Verify axiom deployment in temporary homes"
 run = "bash tests/chezmoi-axiom.sh"
 
+[tasks."test:chezmoi-girl"]
+description = "Verify girl deployment in temporary homes"
+run = "bash tests/chezmoi-girl.sh"
+
 [tasks.verify]
 description = "Run all repository verification checks in parallel"
-depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-eve", "test:chezmoi-axiom"]
+depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-eve", "test:chezmoi-axiom", "test:chezmoi-girl"]
 
 [tasks.doctor]
 description = "Check host dotfiles invariants (hooksPath, symlinks, sops, binaries)"
@@ -100,7 +104,7 @@ check() {
 
 check "git core.hooksPath == .githooks" test "$(git config --get core.hooksPath 2>/dev/null || true)" = ".githooks"
 HOST="$(hostname -s)"
-if [[ "$HOST" == eve || "$HOST" == axiom ]]; then
+if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl ]]; then
   check "chezmoi available" command -v chezmoi
   check "$HOST files deployed" python3 -c 'from pathlib import Path; import sys; sys.exit(not all(p.is_file() and not p.is_symlink() for p in (Path.home()/".apm/apm.yml",Path.home()/".zshrc")))'
 else
@@ -150,7 +154,7 @@ run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
 HOST="$(hostname -s)"
-if [[ "$HOST" == eve || "$HOST" == axiom ]]; then
+if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl ]]; then
   chezmoi --source "$STOW_DIR/chezmoi" status "$HOME/.apm/apm.yml" "$HOME/.apm/apm.lock.yaml"
   exit
 fi

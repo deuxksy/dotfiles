@@ -1,6 +1,6 @@
 # Dotfiles
 
-macOS, SteamOS, Debian, Windows의 셸과 개발 도구 설정을 한 저장소에서 관리합니다. macOS의 `axiom`과 `eve`는 chezmoi, Linux 호스트는 GNU Stow, Windows는 PowerShell 스크립트로 배포합니다. 시크릿은 sops와 age로 암호화합니다.
+macOS, SteamOS, Debian, Windows의 셸과 개발 도구 설정을 한 저장소에서 관리합니다. `axiom`, `eve`, `girl`은 chezmoi, 나머지 Linux 호스트는 GNU Stow, Windows는 PowerShell 스크립트로 배포합니다. 시크릿은 sops와 age로 암호화합니다.
 
 ## Documentation
 
@@ -19,7 +19,7 @@ macOS, SteamOS, Debian, Windows의 셸과 개발 도구 설정을 한 저장소�
 | axiom | Mac Studio | macOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | Local LLM 서버 (LM Studio, MLX) + 개발 |
 | eve | Mac mini | macOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | iOS/AOS 개발 전용 |
 | walle | AOOSTAR WTR R1 | Proxmox (Debian) | stow: `base` + `walle` | Homelab 서버 (K8s, VM) |
-| girl | Steam Deck | SteamOS | stow: `base` + `girl` | 휴대용 서버 / 게임·개발 |
+| girl | Steam Deck | SteamOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | 휴대용 서버 / 게임·개발 |
 | auxo | Raspberry Pi 3 Model B | Debian 13 (trixie) | stow: `base` + `auxo` | 휴대용 헤드리스 서버 |
 | ava | Surface Pro 6 | Windows 10 | pwsh | SSH 클라이언트 |
 | kyolim | Asus Zenbook 14 UX3405C | Windows 11 | pwsh | 개발/일상 |
@@ -33,7 +33,7 @@ macOS, SteamOS, Debian, Windows의 셸과 개발 도구 설정을 한 저장소�
 git clone git@github.com:deuxksy/dotfiles.git ~/git/dotfiles
 cd ~/git/dotfiles
 
-# macOS는 chezmoi, bazzite·girl·auxo는 Stow로 홈 설정 배포
+# axiom·eve·girl은 chezmoi, bazzite·auxo는 Stow로 홈 설정 배포
 ./install.sh eve     # 또는 axiom | bazzite | girl | auxo
 
 # walle (Proxmox)
@@ -60,7 +60,7 @@ mise run hooks:install    # git config core.hooksPath .githooks
 mise run apm:repair       # ~/.apm/apm.yml symlink 복구 및 lock 이관
 ```
 
-- **AI Agent Layer**: `apm install -g`로 Claude와 Codex에 외부 skill과 MCP 설정을 배포합니다. `axiom`과 `eve`에서는 이 명령을 수동으로 실행합니다.
+- **AI Agent Layer**: `apm install -g`로 Claude와 Codex에 외부 skill과 MCP 설정을 배포합니다. `axiom`, `eve`, `girl`에서는 이 명령을 수동으로 실행합니다.
 - **Secrets**: [sops](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age)로 암호화되며 `eval "$(sops -d ~/.key)"`로 복호화합니다.
 
 ## Structure

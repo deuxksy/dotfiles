@@ -1,6 +1,8 @@
 {{- $host := default .chezmoi.hostname (get . "host") -}}
 {{- if eq $host "axiom" -}}
 {{- include ".chezmoitemplates/axiom/.alias" -}}
+{{- else if eq $host "girl" -}}
+{{- include ".chezmoitemplates/girl/.alias" -}}
 {{- else -}}
 {{- include ".chezmoitemplates/eve/.alias" -}}
 {{- end -}}

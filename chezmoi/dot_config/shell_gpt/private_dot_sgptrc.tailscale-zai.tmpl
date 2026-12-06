@@ -1,0 +1,6 @@
+{{- $host := default .chezmoi.hostname (get . "host") -}}
+{{- if eq $host "girl" -}}
+{{- include ".chezmoitemplates/girl/.config/shell_gpt/.sgptrc.tailscale-zai" -}}
+{{- else -}}
+{{- include ".chezmoitemplates/axiom/.config/shell_gpt/.sgptrc.tailscale-zai" -}}
+{{- end -}}

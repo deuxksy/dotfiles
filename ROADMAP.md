@@ -30,7 +30,7 @@
 - [x] ~~`dot_config/claude/profiles/` (`*.env.sops`) 복호화·배치 검증~~ — 2026-11-28 제거 (Claude Code 지원 기능 아님, provider 설정은 `settings.json` `env` 블록으로)
 - [x] `eve`(macOS)에서 `chezmoi diff` 및 `chezmoi apply` 실검증
 
-2026-12-06 **eve** 홈의 공통·호스트별 설정 85개를 chezmoi로 배포했다. **axiom** 홈은 설정 94개를 이전했고, 후속 dry-run에서 변경 대상이 없음을 확인했다. `axiom`은 기존 Codex·Claude Serena 연결을 유지하고 APM의 중복 등록을 제외했다. 두 호스트에서 APM 설치 명령은 수동으로 실행한다.
+2026-12-06 **eve** 홈의 공통·호스트별 설정 85개를 chezmoi로 배포했다. **axiom** 홈은 설정 94개를 이전했고, 후속 dry-run에서 변경 대상이 없음을 확인했다. `axiom`은 기존 Codex·Claude Serena 연결을 유지하고 APM의 중복 등록을 제외했다. **girl** 홈은 접힌 Stow 디렉토리 6개를 해제하며 chezmoi로 전환했다. 세 호스트에서 APM 설치 명령은 수동으로 실행한다.
 
 ## Phase 2: `base/` 공통 POSIX 설정 이관
 
