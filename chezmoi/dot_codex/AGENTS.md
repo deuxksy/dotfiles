@@ -1,6 +1,6 @@
 # User Rules Index
 
-> KISS, YAGNI, DRY + Karpathy AI 개발 4원칙 준수.
+> KISS, YAGNI, DRY + Karpathy AI 개발 4원칙 준수. 상세 규칙은 `~/.claude/rules/` 참조 — 작업 전 `00-profile.md`부터 `05-multi-agent.md`까지 직접 읽는다 (Codex는 `@` import 미지원).
 >
 > 1. **KISS** — Keep It Simple, Stupid. 복잡하게 하지 말고 간단하게
 > 2. **YAGNI** — You Aren't Gonna Need It. 지금 필요 없는 건 만들지 마
