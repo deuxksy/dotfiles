@@ -31,9 +31,12 @@ shell = "bash -c"
 run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
-CHECK_HOST="${usage_host:-$(hostname -s)}"
+CHECK_HOST="${usage_host:-$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )}"
 if [[ "$CHECK_HOST" == eve || "$CHECK_HOST" == axiom || "$CHECK_HOST" == girl ]]; then
   echo "$CHECK_HOST deployment covered by test:chezmoi-$CHECK_HOST"
+  exit
+elif [[ "$CHECK_HOST" == ava || "$CHECK_HOST" == kyolim ]]; then
+  echo "$CHECK_HOST deployment covered by test:chezmoi-windows"
   exit
 fi
 TMP_TARGET="$(mktemp -d)"
@@ -46,7 +49,7 @@ if [[ -n "${usage_host:-}" ]]; then
   fi
   stow --no-folding -n -v -d "$STOW_DIR" -t "$TMP_TARGET" base "$HOST"
 else
-  HOST="$(hostname -s | tr '[:upper:]' '[:lower:]')"
+  HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
   if [[ -d "$STOW_DIR/$HOST" ]]; then
     stow --no-folding -n -v -d "$STOW_DIR" -t "$TMP_TARGET" base "$HOST"
   else
@@ -62,10 +65,25 @@ shell = "bash -c"
 run = '''
 set -euo pipefail
 if command -v pwsh >/dev/null 2>&1; then
-  pwsh -NoProfile -Command 'Invoke-Pester -CI windows/tests/*.Tests.ps1'
+  pwsh -NoProfile -Command '$p = Get-Module -ListAvailable Pester | Sort-Object Version -Descending | Select-Object -First 1; if ($p -and $p.Version.Major -ge 5) { Invoke-Pester -CI windows/tests/*.Tests.ps1 } else { Invoke-Pester -Script windows/tests/*.Tests.ps1 -EnableExit }'
 else
   echo "[skip] pwsh not installed — skipping Windows Pester tests"
 fi
+'''
+
+[tasks."test:chezmoi-windows"]
+description = "Verify Windows (ava, kyolim) chezmoi deployment in temporary homes"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*|Windows_NT)
+    pwsh -NoProfile -File tests/chezmoi-windows.ps1
+    ;;
+  *)
+    echo "[skip] non-Windows host — skipping Windows chezmoi migration tests"
+    ;;
+esac
 '''
 
 [tasks."test:chezmoi-eve"]
@@ -82,7 +100,7 @@ run = "bash tests/chezmoi-girl.sh"
 
 [tasks.verify]
 description = "Run all repository verification checks in parallel"
-depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-eve", "test:chezmoi-axiom", "test:chezmoi-girl"]
+depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-windows", "test:chezmoi-eve", "test:chezmoi-axiom", "test:chezmoi-girl"]
 
 [tasks.doctor]
 description = "Check host dotfiles invariants (hooksPath, symlinks, sops, binaries)"
@@ -103,10 +121,14 @@ check() {
 }
 
 check "git core.hooksPath == .githooks" test "$(git config --get core.hooksPath 2>/dev/null || true)" = ".githooks"
-HOST="$(hostname -s)"
-if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl ]]; then
+HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
+if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
   check "chezmoi available" command -v chezmoi
-  check "$HOST files deployed" python3 -c 'from pathlib import Path; import sys; sys.exit(not all(p.is_file() and not p.is_symlink() for p in (Path.home()/".apm/apm.yml",Path.home()/".zshrc")))'
+  if [[ "$HOST" == ava || "$HOST" == kyolim ]]; then
+    check "$HOST files deployed" pwsh -NoProfile -Command 'exit ([int](-not (Test-Path "$env:USERPROFILE\.apm\apm.yml") -or -not (Test-Path "$env:LOCALAPPDATA\nvim\init.lua")))'
+  else
+    check "$HOST files deployed" python3 -c 'from pathlib import Path; import sys; sys.exit(not all(p.is_file() and not p.is_symlink() for p in (Path.home()/".apm/apm.yml",Path.home()/".zshrc")))'
+  fi
 else
 check "stow available" command -v stow
 check "~/.apm/apm.yml is symlink" test -L "$HOME/.apm/apm.yml"
@@ -153,8 +175,8 @@ shell = "bash -c"
 run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
-HOST="$(hostname -s)"
-if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl ]]; then
+HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
+if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
   chezmoi --source "$STOW_DIR/chezmoi" status "$HOME/.apm/apm.yml" "$HOME/.apm/apm.lock.yaml"
   exit
 fi

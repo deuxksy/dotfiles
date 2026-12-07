@@ -1,0 +1,6 @@
+{{- $host := default .chezmoi.hostname (get . "host") | lower -}}
+{{- if has $host (list "ava" "kyolim") -}}
+{{- include ".chezmoitemplates/windows/.gitconfig" -}}
+{{- else -}}
+{{- include ".chezmoitemplates/common/.gitconfig" -}}
+{{- end -}}

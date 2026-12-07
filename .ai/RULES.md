@@ -1,6 +1,6 @@
 # AI Project Rules
 
-Cross-platform dotfiles managed by chezmoi (eve, axiom, girl 전환 경로) and GNU Stow, with sops encryption. Hosts/Hardware/Install → [README.md](../README.md)
+Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환 경로) and GNU Stow, with sops encryption. Hosts/Hardware/Install → [README.md](../README.md)
 
 ## Hosts
 
@@ -11,8 +11,8 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl 전환 경로) and 
 | girl | SteamOS | 게임/개발 | mise |
 | auxo | Debian 13 (Raspberry Pi 3 Model B) | 휴대용 헤드리스 서버 | stow: `base` + `auxo` |
 | walle | Proxmox (Debian) | Homelab 서버 (K8s, VM) | stow: `base` + `walle` + `walle-sudo` (root) |
-| ava | Windows 10 (Surface Pro 6) | SSH 클라이언트 | pwsh |
-| kyolim | Windows 11 (Zenbook 14) | 개발/일상 | pwsh |
+| ava | Windows 10 (Surface Pro 6) | SSH 클라이언트 | chezmoi, pwsh |
+| kyolim | Windows 11 (Zenbook 14) | 개발/일상 | chezmoi, pwsh |
 | arv | OpenWrt (GL-MT3000) | 라우터 | - |
 | steward | OpenWrt (GL-MT2500) | 라우터 | - |
 | pad | iPadOS (iPad Pro 12.9) | 미디어 소비/원격접속 | - |
@@ -20,13 +20,15 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl 전환 경로) and 
 ## Commands
 
 ```bash
-# 1커맨드 bootstrap (stow + brew + apm install -g)
+# 1커맨드 bootstrap (bazzite·auxo: stow + brew + apm install -g / eve·axiom·girl: chezmoi + brew bundle, apm은 수동)
 ./install.sh eve   # eve | axiom | bazzite | girl | auxo
 
 # 패키지 배포 (호스트에 맞게 선택)
 ./install.sh eve --dry-run   # eve 홈은 chezmoi로 배포
 ./install.sh axiom --dry-run # axiom 홈 전환 사전 점검
 ./install.sh girl --dry-run  # girl 홈 전환 사전 점검
+pwsh -NoProfile -File windows/install.ps1 -DryRun   # Windows (ava/kyolim) chezmoi 점검
+pwsh -NoProfile -File windows/install.ps1           # Windows (ava/kyolim) chezmoi 배포
 stow --no-folding -t ~ base auxo     # Raspberry Pi (Debian)
 stow --no-folding -t ~ base bazzite  # Bazzite (이전 mo 구성)
 
@@ -49,11 +51,11 @@ sudo stow -t / walle-sudo         # /etc/ssh/sshd_config.d/* (root)
 git config core.hooksPath .githooks
 
 # mise tasks (검증 / 진단 / 복구)
-mise run verify           # lint:shell + lint:secrets + stow:check + test:windows
-mise run doctor           # hooksPath, symlink, sops, 필수 바이너리 점검
+mise run verify           # lint:shell + lint:secrets + stow:check + test:windows + test:chezmoi-{windows,eve,axiom,girl}
+mise run doctor           # hooksPath, chezmoi/stow 배포 파일, sops, 필수 바이너리 점검
 mise run sops:check       # ~/.key 복호화 점검
 mise run hooks:install    # git config core.hooksPath .githooks
-mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
+mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: ~/.apm/apm.yml symlink 복구 + lock 이관
 ```
 
 ## Key Files (bazzite — 이전 mo 구성)
@@ -74,7 +76,7 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 
 - `eve/Library/LaunchAgents/local.untether.plist` — untether(Telegram ↔ Claude Code bridge) LaunchAgent 상시 구동. [사용 가이드](../docs/okf/how-to/2026-12-06-untether-launchagent-setup.md)
 
-## Key Files (base — 전 호스트 공통, stow 배포)
+## Key Files (base — stow 호스트 공통: walle·auxo·bazzite)
 
 - `base/.apm/` — apm user-global manifest·lock (AI agent layer: `targets: [claude, codex]`, MCP 포함, 설계: docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
 - `base/.config/claude/managed-settings.json` — Claude Code managed settings(권한 rule + provider 무관 토글). 시스템 경로 `/Library/Application Support/ClaudeCode/managed-settings.json`이 symlink로 가리킴. provider 설정(token·base URL·모델 매핑)은 `~/.claude/settings.json`의 `env` 블록에 둔다
@@ -83,16 +85,16 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 - `base/.gemini/rules/`에 6개 규칙 파일 (00~05) — Gemini 공통 규칙
 - `base/.gemini/antigravity-cli/settings.json` — Antigravity CLI 설정
 
-## Key Files (Codex — 전 호스트 공통, stow 배포)
+## Key Files (Codex — stow 호스트, `base/.codex/`)
 
 - `base/.codex/AGENTS.md` — Codex 에이전트 오케스트레이션 설정
-- `base/.codex/rules/` — Codex 규칙 파일
+- `base/.codex/rules/default.rules` — Codex 승인 기록(execpolicy). 00~05 규칙 파일은 없음
 
 ## Key Files (chezmoi)
 
-- eve, axiom, girl 홈의 배포 원본은 `chezmoi/`다. 해당 호스트에서 `./install.sh <host> --dry-run`으로 점검하고, `./install.sh <host>`로 적용한다. 복구에는 생성된 백업을 사용한다. 시스템 Claude 설정 링크는 기존 base 파일을 참조한다.
-- 공통 파일과 호스트별 템플릿이 같은 `chezmoi/` 소스에 있다. 예를 들어 `dot_tmux.conf`는 공통 원본이고, `dot_zshrc.tmpl`은 호스트에 맞는 `.chezmoitemplates/` 원본을 읽는다.
-- `axiom`, `eve`, `girl`의 chezmoi 배포에서는 `apm install -g`를 자동으로 호출하지 않는다 (`girl`은 `brew bundle`도 건너뛴다).
+- eve, axiom, girl, ava, kyolim 홈의 배포 원본은 `chezmoi/`다. POSIX 호스트에서는 `./install.sh <host> --dry-run`으로 점검하고 `./install.sh <host>`로 적용하며, Windows 호스트(`ava`, `kyolim`)에서는 `pwsh -NoProfile -File windows/install.ps1 -DryRun` / `windows/install.ps1`로 적용한다. 복구에는 생성된 백업을 사용한다. 시스템 Claude 설정 링크는 기존 base 파일을 참조한다.
+- 공통 파일과 호스트별 템플릿이 같은 `chezmoi/` 소스에 있다. 예를 들어 `dot_tmux.conf`는 공통 원본이고, `dot_zshrc.tmpl`은 호스트에 맞는 `.chezmoitemplates/` 원본을 읽는다. Windows Neovim(`AppData/Local/nvim/`)은 `dot_config/nvim/` 원본을 템플릿으로 참조해 일반 파일로 배포한다.
+- `axiom`, `eve`, `girl`, `ava`, `kyolim`의 chezmoi 배포에서는 `apm install -g`를 자동으로 호출하지 않는다 (`girl`·Windows는 `brew bundle`도 건너뛴다).
 - `chezmoi/` — Claude, Codex, Antigravity, apm의 Source of Truth. [사용 가이드](../docs/okf/how-to/chezmoi-usage.md)
   - rule·설정은 이 디렉토리 사본에만 수정한다. `base/`의 같은 파일은 stow 배포 중인 호스트용 동결 사본이다 (2026-12-06 결정)
   - 배포는 경로 한정 `chezmoi --source ./chezmoi apply <path>` — 전체 `apply`는 agy 등이 로컬에서 갱신한 파일을 덮어쓴다
@@ -100,14 +102,15 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 
 ## Key Files (Windows — kyolim, ava)
 
-- `windows/install.ps1` — Windows 배포 스크립트 (Junction/SymbolicLink, 관리자 권한)
-- `windows/.claude/settings.local.json` — Windows 공통 Claude 로컬 설정 (install.ps1이 글로벌 링크)
-- `windows/tests/` — install.ps1 회귀 테스트
+- `windows/install.ps1` + `scripts/windows-dotfiles.ps1` — Windows chezmoi 배포·백업·복구 진입점 (`AppData/Local/nvim` 및 AI/도구 설정 일반 파일 배포, 관리자 권한 불필요)
+- `windows/`, `kyolim/`, `ava/` — chezmoi 전환 이전 Windows 동결 사본 (`windows/tests/`는 회귀 테스트 유지)
+- `tests/chezmoi-windows.ps1` — Windows (`ava`, `kyolim`) chezmoi 렌더링·이전·복구 격리 회귀 테스트
 
 ## Gotchas
 
 - `CLAUDE.md`, `GEMINI.md`는 `@.ai/RULES.md` import 파일, `AGENTS.md`는 instruction 참조, `.github/copilot-instructions.md`는 symlink → 공통 AI 설정은 이 파일(`.ai/RULES.md`)에서만 수정
-- `.sops.yaml`로 age 키 관리, `.key` 파일은 sops 암호화됨
+- `base/`·`chezmoi/`·`windows/` 밑의 `CLAUDE.md`·`GEMINI.md`·`AGENTS.md`·`rules/`는 홈 배포 원본이지 이 repo의 workspace instruction이 아니다. Claude Code는 해당 subtree 파일을 읽을 때 중복 로드하고 `windows/.claude/**`는 stale 동결 사본이다 — workspace rule은 `.ai/RULES.md`와 root 3개 파일만 따른다
+- `.sops.yaml`로 age 키 관리, `~/.key`는 sops 암호화됨 (원본: 호스트별 `<host>/.key`)
 - `.githooks/`에 커스텀 Git hooks, `.gitleaks.toml`로 시크릿 스캔
 - `stow --no-folding` 필수: Git은 symlink 디렉토리 내 파일 변경을 추적하지 않음
 - `stow` 충돌 시 기존 파일을 백업 후 제거, 또는 `--adopt` 사용
@@ -118,7 +121,7 @@ mise run apm:repair       # R8 ~/.apm/apm.yml symlink 복구 + lock 이관
 - `base/.claude/.omc/hud-config.json` — OMC HUD 설정 (stow로 연결)
 - hermes-agent: built-in `anthropic` provider는 `ANTHROPIC_BASE_URL` 무시 — `custom_providers` + `api_mode: anthropic_messages` 필수 (Tailscale Aperture 등 프록시 사용 시)
 - hermes-agent: model명 점→하이픈 변환, API key는 sops only, CLI/gateway config 독립 (상세는 nix/mo/.hermes/ 참조)
-- Windows 호스트(ava, kyolim)는 pwsh 기반 배포 — stow 미사용, `windows/` 디렉토리의 스크립트로 관리
+- Windows 호스트(ava, kyolim)는 `chezmoi/` 단일 소스 + `pwsh` 기반 배포(`windows/install.ps1` + `scripts/windows-dotfiles.ps1`) — stow 미사용
 - Windows에서 .ps1 실행은 `pwsh` 사용 — powershell.exe(PS 5.1)은 UTF-8 no-BOM 한글 파일을 ANSI로 오독해 파싱 실패
 - OpenWrt 라우터(arv, steward)의 네트워크 구성은 [인프라 문서](../docs/okf/reference/infrastructure.md) 참조. 라우터에는 Stow 미사용
 - apm CLI가 manifest 쓰기 시 `~/.apm/apm.yml` symlink를 rename으로 교체할 수 있음 → `rm -f ~/.apm/apm.yml && stow --no-folding -R -t ~ base` 복구 후 lock도 repo 이관(commit 필요)

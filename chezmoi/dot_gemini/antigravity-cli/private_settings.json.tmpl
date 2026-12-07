@@ -1,0 +1,6 @@
+{{- $host := default .chezmoi.hostname (get . "host") | lower -}}
+{{- if has $host (list "ava" "kyolim") -}}
+{{- include ".chezmoitemplates/windows/.gemini/antigravity-cli/settings.json" -}}
+{{- else -}}
+{{- include ".chezmoitemplates/common/.gemini/antigravity-cli/settings.json" -}}
+{{- end -}}

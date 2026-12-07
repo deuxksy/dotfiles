@@ -22,9 +22,45 @@ python3 scripts/eve-dotfiles.py --restore "$HOME/.local/state/dotfiles-backups/<
 
 다른 호스트에서는 기존 설치 절차를 따른다. 개별 파일을 반영할 때는 `chezmoi --source ./chezmoi apply <대상 경로>`를 사용한다.
 
+## Windows (`ava`·`kyolim`) 설치와 이전
+
+Windows에서는 저장소 루트에서 `pwsh`로 실행한다. 관리자 권한 없이 일반 파일/디렉터리로 배포하며, 기존 `AppData/Local/nvim`, `.claude/rules`, `.codex/rules`, `.gemini/rules`, `.config/claude` Junction을 해제하고 추적 중이던 비관리 파일(`.codex/rules/default.rules`, `.claude/settings.aperture`, `.claude/settings.zai`, `.codex/config.toml`, `.config/claude/managed-settings.json`)은 일반 파일로 분리해 보존한다.
+
+관리자 권한 없이 일반 `pwsh`에서 실행할 수 있습니다. (PowerShell 5.1 `powershell.exe`는 UTF-8 no-BOM 한글 파일을 오독할 수 있으므로 `pwsh`를 사용하세요.)
+
+```powershell
+pwsh -NoProfile -File windows/install.ps1 -DryRun
+pwsh -NoProfile -File windows/install.ps1
+chezmoi --source ./chezmoi status
+```
+
+로컬 `.apm/apm.lock.yaml`과 `.gemini/antigravity-cli/settings.json`에 차이가 있으면 백업 후 현재 파일을 유지하며, `apm install -g`는 자동 실행하지 않는다. `AppData/Local/nvim/`은 `chezmoi/dot_config/nvim/` 원본을 템플릿으로 참조해 Windows `%LOCALAPPDATA%\nvim`에 일반 파일로 배포한다. 백업 복구는 다음 명령을 사용한다.
+
+```powershell
+pwsh -NoProfile -File windows/install.ps1 -Restore "$env:USERPROFILE\.local\state\dotfiles-backups\<백업 이름>"
+```
+
+### 배포 및 보존 대상
+
+| 대상 경로 | 원본 (`chezmoi/`) | 비고 |
+| --- | --- | --- |
+| `%LOCALAPPDATA%\nvim\*` | `AppData/Local/nvim/*.tmpl` (`dot_config/nvim/*`) | 기존 Junction 해제 후 일반 파일 배포 |
+| `%USERPROFILE%\.claude\CLAUDE.md`, `rules\*`, `settings.local.json` | `dot_claude/*` | 일반 파일 배포 (기존 `rules` Junction 해제) |
+| `%USERPROFILE%\.codex\AGENTS.md` | `dot_codex/AGENTS.md` | 일반 파일 배포 (`rules/default.rules`, `config.toml` 보존) |
+| `%USERPROFILE%\.gemini\GEMINI.md`, `rules\*` | `dot_gemini/*` | 일반 파일 배포 (`antigravity-cli/settings.json` 로컬 차이 시 보존) |
+| `%USERPROFILE%\.gitconfig` | `dot_gitconfig.tmpl` (`windows/.gitconfig`) | Windows 전용 설정 렌더링 |
+| `%USERPROFILE%\.wezterm.lua` | `dot_wezterm.lua` | 공통 설정 |
+| `%USERPROFILE%\.apm\apm.yml`, `apm.lock.yaml` | `dot_apm/*` | 로컬 `apm.lock.yaml` 차이 시 보존 |
+
+### 주의사항
+
+- `chezmoi`는 모든 관리 대상을 일반 파일로 배포하므로 파일 심볼릭 링크 생성을 위한 관리자 권한이나 Developer Mode가 필요하지 않습니다
+- 전환 이전 `windows/`, `kyolim/`, `ava/` 원본은 참고용 동결 사본으로 유지됩니다
+- `.claude`, `.codex`, `.gemini`의 runtime data는 Windows 로컬에 두고 추적 대상 설정만 관리합니다
+
 ## 2. 공통 설정과 호스트별 설정
 
-`axiom`, `eve`, `girl`은 저장소의 `chezmoi/`를 단일 소스로 사용한다. 배포 대상은 각 호스트의 홈 디렉터리다.
+`axiom`, `eve`, `girl`, `ava`, `kyolim`은 저장소의 `chezmoi/`를 단일 소스로 사용한다. 배포 대상은 각 호스트의 홈 디렉터리다.
 
 - **공통 파일** · `chezmoi/dot_tmux.conf`가 세 호스트의 `~/.tmux.conf`에 배포된다.
 - **호스트별 파일** · `chezmoi/dot_zshrc.tmpl`은 호스트 이름으로 원본을 고른다. `axiom`에서는 `chezmoi/.chezmoitemplates/axiom/.zshrc`가 `~/.zshrc`에 배포된다.
@@ -56,5 +92,7 @@ git diff -- chezmoi/dot_tmux.conf
 
 ## 5. 자동 실행 스크립트 (`run_onchange_`)
 
-- `axiom`, `eve`, `girl`에서는 설치 스크립트와 직접 실행한 `chezmoi apply` 모두 APM 훅을 건너뜁니다. 필요한 경우 사용자가 `apm install -g`를 직접 실행합니다.
+- `axiom`, `eve`, `girl`, `ava`, `kyolim`에서는 설치 스크립트와 직접 실행한 `chezmoi apply` 모두 APM 훅을 건너뜁니다. 필요한 경우 사용자가 `apm install -g`를 직접 실행합니다.
 - `axiom`의 Serena는 기존 Codex·Claude 연결을 사용합니다. `axiom`용 APM manifest와 lock에서는 Serena를 제외합니다.
+
+설계: [apm Agent Layer Design](../explanation/2026-09-27-apm-agent-layer-design.md).

@@ -1,4 +1,4 @@
-{{- $host := .chezmoi.hostname -}}
+{{- $host := .chezmoi.hostname | lower -}}
 [data]
     host = {{ $host | quote }}
     os = {{ .chezmoi.os | quote }}

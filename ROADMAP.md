@@ -42,7 +42,7 @@
 
 - [ ] macOS (`axiom`, `eve`) — `.homebrew/Brewfile` 연동 (`run_onchange_`로 `brew bundle -g` 실행), `.tmuxp/`, `.holmes/`, `axiom` `ttyd`/`webssh2`
 - [ ] Linux (`walle`, `girl`, `auxo`) — 호스트별 오버라이드 `.tmpl` 통합 (`walle-sudo/`는 root 권한 특성상 별도 유지 여부 결정)
-- [ ] Windows (`windows/`, `kyolim`, `ava`) — `install.ps1` 로직을 `chezmoi` 템플릿 + PowerShell `run_onchange_` 스크립트로 통합
+- [x] Windows (`windows/`, `kyolim`, `ava`) — `install.ps1` + `scripts/windows-dotfiles.ps1`로 `chezmoi` 템플릿·Junction 해제·백업·복구 통합 (2026-12-07 `ava` 실검증 완료: 45개 경로 배포, `AppData/Local/nvim` Junction 해제, 로컬 `antigravity-cli/settings.json` 보존)
 
 ## Phase 4: 정리 및 레거시 제거
 

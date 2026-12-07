@@ -1,6 +1,10 @@
 .codex/rules/default.rules
 apm-install.sh
-{{ $host := default .chezmoi.hostname (get . "host") -}}
+{{ $host := default .chezmoi.hostname (get . "host") | lower -}}
+{{ if not (has $host (list "ava" "kyolim")) -}}
+AppData
+.claude/settings.local.json
+{{ end -}}
 {{ if not (has $host (list "eve" "axiom" "girl")) -}}
 .alias
 .apm/.gitignore
@@ -8,7 +12,10 @@ apm-install.sh
 .codex/system-config.toml
 .config
 .function
+{{ if not (has $host (list "ava" "kyolim")) -}}
 .gitconfig
+.wezterm.lua
+{{ end -}}
 .gitconfig.local
 .homebrew
 .key
@@ -17,7 +24,6 @@ apm-install.sh
 .tmux.conf
 .tmuxp
 .wakatime.cfg
-.wezterm.lua
 .zshenv
 .zshrc
 Brewfile

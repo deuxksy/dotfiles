@@ -1,13 +1,13 @@
 # Dotfiles
 
-chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)의 셸·개발 도구·AI 에이전트 설정을 관리하는 크로스플랫폼 dotfiles 저장소입니다. 나머지 Linux 호스트(`walle`, `auxo`)는 GNU Stow, Windows(`ava`, `kyolim`)는 PowerShell로 배포하며, 시크릿은 sops와 age로 암호화합니다.
+chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Windows(`ava`, `kyolim`)의 셸·개발 도구·AI 에이전트 설정을 관리하는 크로스플랫폼 dotfiles 저장소입니다. 나머지 Linux 호스트(`walle`, `auxo`)는 GNU Stow로 배포하며, 시크릿은 sops와 age로 암호화합니다.
 
 ## Documentation
 
 상세 설계, 가이드 및 레퍼런스는 [docs/README.md](docs/README.md) 및 [OKF Hub](docs/okf/README.md)를 참조하세요.
 
-- **🟢 Tutorials**: [Install Guide](#install) | [Windows Setup Guide](windows/README.md)
-- **🟡 How-To**: [Chezmoi Usage Guide](docs/okf/how-to/chezmoi-usage.md) | [GNU Stow Usage Guide](docs/okf/how-to/stow-usage.md) | [sops Implementation Plan](docs/okf/how-to/2026-04-03-sops-key-encryption-implementation.md) | [ttyd LaunchAgent Setup](docs/okf/how-to/ttyd-brew-launchagent-setup.md) | [WebSSH2 OrbStack Setup](docs/okf/how-to/2026-11-06-webssh2-orbstack-setup.md) | [Project Optional MCP·plugin](docs/okf/how-to/2026-11-14-project-optional-mcp-plugin.md)
+- **🟢 Tutorials**: [Install Guide](#install) | [Windows Setup Guide](docs/okf/tutorials/windows-setup.md)
+- **🟡 How-To**: [Chezmoi Usage Guide](docs/okf/how-to/chezmoi-usage.md) | [GNU Stow Usage Guide](docs/okf/how-to/stow-usage.md) | [ttyd LaunchAgent Setup](docs/okf/how-to/ttyd-brew-launchagent-setup.md) | [WebSSH2 OrbStack Setup](docs/okf/how-to/2026-11-06-webssh2-orbstack-setup.md) | [Project Optional MCP·plugin](docs/okf/how-to/2026-11-14-project-optional-mcp-plugin.md)
 - **🔵 Reference**: [Docs Sub-Hub](docs/README.md) | [OKF Hub](docs/okf/README.md) | [Infrastructure Reference](docs/okf/reference/infrastructure.md) | [Neovim Config Guide](base/.config/nvim/README.md) | [AI Agent 의존성 인벤토리](docs/okf/reference/ai-agent-dependencies.md)
 - **🟣 Explanation**: [chezmoi 전환 로드맵](./ROADMAP.md) | [GNU Stow Structure Design](docs/okf/explanation/2026-03-03-stow-structure-design.md) | [sops Encryption Design](docs/okf/explanation/2026-04-03-sops-key-encryption-design.md) | [apm Agent Layer Design](docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
 
@@ -20,8 +20,8 @@ chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)의 
 | girl | Steam Deck | SteamOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | 휴대용 서버 / 게임·개발 |
 | walle | AOOSTAR WTR R1 | Proxmox (Debian) | [stow](docs/okf/how-to/stow-usage.md): `base` + `walle` | Homelab 서버 (K8s, VM) |
 | auxo | Raspberry Pi 3 Model B | Debian 13 (trixie) | [stow](docs/okf/how-to/stow-usage.md): `base` + `auxo` | 휴대용 헤드리스 서버 |
-| ava | Surface Pro 6 | Windows 10 | pwsh | SSH 클라이언트 |
-| kyolim | Asus Zenbook 14 UX3405C | Windows 11 | pwsh | 개발/일상 |
+| ava | Surface Pro 6 | Windows 10 | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | SSH 클라이언트 |
+| kyolim | Asus Zenbook 14 UX3405C | Windows 11 | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | 개발/일상 |
 | pad | iPad Pro 12.9 | iPadOS | - | 미디어 소비, 원격접속 |
 | arv | GL.iNet GL-MT3000 | OpenWrt | - | 휴대용 Wi-Fi 6 라우터 |
 | steward | GL.iNet GL-MT2500 | OpenWrt | - | 상주 네트워크 서버 / VPN 라우터 |
@@ -37,7 +37,7 @@ cd ~/git/dotfiles
 ./install.sh <axiom|eve|girl>
 ```
 
-나머지 Linux 호스트(`walle`, `auxo`)는 [GNU Stow Usage Guide](docs/okf/how-to/stow-usage.md), Windows(`ava`, `kyolim`)는 [Windows Setup Guide](windows/README.md)를 참고하세요.
+Windows(`ava`, `kyolim`)는 `pwsh -NoProfile -File windows/install.ps1 -DryRun`으로 점검하고 `pwsh -NoProfile -File windows/install.ps1`으로 적용합니다([Windows Setup Guide](docs/okf/tutorials/windows-setup.md)). 나머지 Linux 호스트(`walle`, `auxo`)는 [GNU Stow Usage Guide](docs/okf/how-to/stow-usage.md)를 참고하세요.
 
 ### chezmoi 일상 운영
 
@@ -60,18 +60,18 @@ mise run hooks:install    # git config core.hooksPath .githooks
 mise run apm:repair       # apm 상태 점검(chezmoi) 및 symlink 복구(Stow)
 ```
 
-- **AI Agent Layer**: `apm install -g`로 Claude와 Codex에 외부 skill과 MCP 설정을 배포합니다. `axiom`, `eve`, `girl`에서는 이 명령을 수동으로 실행합니다.
+- **AI Agent Layer**: `apm install -g`로 Claude와 Codex에 외부 skill과 MCP 설정을 배포합니다. `axiom`, `eve`, `girl`, `ava`, `kyolim`에서는 이 명령을 수동으로 실행합니다.
 - **Secrets**: [sops](https://github.com/getsops/sops) + [age](https://github.com/FiloSottile/age)로 암호화되며 `eval "$(sops -d ~/.key)"`로 복호화합니다.
 
 ## Structure
 
 | 디렉토리 | 대상 | 설명 |
 | :--- | :--- | :--- |
-| `chezmoi/` | `axiom`, `eve`, `girl` | 단일 배포 원본 (공통 설정, `.chezmoitemplates/` 호스트별 템플릿, AI agent layer, `.chezmoiignore`) |
+| `chezmoi/` | `axiom`, `eve`, `girl`, `ava`, `kyolim` | 단일 배포 원본 (공통 설정, `.chezmoitemplates/` 호스트·OS별 템플릿, AI agent layer, `.chezmoiignore`, Windows `AppData/Local/nvim/`) |
 | `base/` | Stow 호스트 (`walle`, `auxo`, `bazzite`) | POSIX 공통 설정 (`.zshrc`, `.gitconfig`, `.tmux.conf`, `.apm/`, `.claude/`, `.codex/`, `.gemini/`, `.config/nvim/`, `ghostty`, `himalaya`; chezmoi 호스트 기준 동결 사본) |
 | `axiom/`, `eve/`, `girl/` | macOS / SteamOS | chezmoi 전환 이전의 호스트별 동결 사본 (`Brewfile`, `.tmuxp/`, `.holmes/`, `ttyd`/`webssh2`) |
 | `walle/`, `auxo/`, `bazzite/` | Linux / SteamOS | Stow 호스트별 환경 설정 (`walle-sudo/`는 `/etc/ssh/sshd_config.d/`용) |
-| `windows/`, `kyolim/`, `ava/` | Windows | PowerShell 배포(`windows/install.ps1`) 및 호스트별 설정 |
+| `windows/`, `kyolim/`, `ava/` | Windows | chezmoi 진입점(`windows/install.ps1`), Pester 테스트(`windows/tests/`), 전환 이전 동결 사본 |
 | `nix/` | NixOS | 이전 NixOS `mo` 설정 아카이브 |
 | `docs/` | - | 설계/구현 문서 (OKF, superpowers specs & plans) |
 | `.ai/`, `.githooks/`, `.github/` | - | AI 공유 규칙, Git hooks, Dependabot |
