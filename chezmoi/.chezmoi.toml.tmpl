@@ -1,4 +1,8 @@
-{{- $host := .chezmoi.hostname | lower -}}
+{{- $aliases := include ".chezmoitemplates/host-aliases.json" | fromJson -}}
+{{- $host := default .chezmoi.hostname (get . "host") | lower -}}
+{{- with index $aliases $host -}}
+{{-   $host = . -}}
+{{- end -}}
 [data]
     host = {{ $host | quote }}
     os = {{ .chezmoi.os | quote }}

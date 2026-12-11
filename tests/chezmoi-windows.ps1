@@ -387,6 +387,23 @@ exit `$p.ExitCode
         & $Install -HostName ava -DryRun -HomeDir $aHome -ConfigFile "$aCfg\chezmoi.toml" -PersistentState "$aCfg\state.boltdb" -CacheDir "$aCfg\cache"
     } "ava bootstrap requires the ava host" "install.ps1 wrong host"
 
+    # Hostname alias: crong is kyolim, in the entrypoint and in the worker called without -HostName
+    $env:TEST_HOST = "crong"
+    $aliasErr = $null
+    try {
+        & $Install -DryRun -HomeDir $aHome -ConfigFile "$aCfg\chezmoi.toml" -PersistentState "$aCfg\state.boltdb" -CacheDir "$aCfg\cache" -ChezmoiBin "nonexistent-chezmoi-bin-xyz" | Out-Null
+    } catch {
+        $aliasErr = $_.Exception.Message
+    }
+    Assert-True ($aliasErr -match "kyolim dry-run requires chezmoi in PATH") "install.ps1 must resolve hostname crong to kyolim (got: $aliasErr)"
+    $aliasErr = $null
+    try {
+        & $Worker -DryRun -HomeDir $aHome -ConfigFile "$aCfg\chezmoi.toml" -PersistentState "$aCfg\state.boltdb" -CacheDir "$aCfg\cache" -ChezmoiBin "nonexistent-chezmoi-bin-xyz" | Out-Null
+    } catch {
+        $aliasErr = $_.Exception.Message
+    }
+    Assert-True ($aliasErr -notmatch "Unsupported Windows host") "worker must resolve hostname crong to kyolim (got: $aliasErr)"
+
     # Missing chezmoi in dry-run rejected by install.ps1
     $env:TEST_HOST = "ava"
     Invoke-ExpectError {

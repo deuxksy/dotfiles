@@ -12,7 +12,7 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환
 | auxo | Debian 13 (Raspberry Pi 3 Model B) | 휴대용 헤드리스 서버 | stow: `base` + `auxo` |
 | walle | Proxmox (Debian) | Homelab 서버 (K8s, VM) | stow: `base` + `walle` + `walle-sudo` (root) |
 | ava | Windows 10 (Surface Pro 6) | SSH 클라이언트 | chezmoi, pwsh |
-| kyolim | Windows 11 (Zenbook 14) | 개발/일상 | chezmoi, pwsh |
+| kyolim | Windows 11 (Zenbook 14), hostname `crong` | 개발/일상 | chezmoi, pwsh |
 | arv | OpenWrt (GL-MT3000) | 라우터 | - |
 | steward | OpenWrt (GL-MT2500) | 라우터 | - |
 | pad | iPadOS (iPad Pro 12.9) | 미디어 소비/원격접속 | - |
@@ -107,6 +107,7 @@ mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: 
 - `windows/install.ps1` + `scripts/windows-dotfiles.ps1` — Windows chezmoi 배포·백업·복구 진입점 (`AppData/Local/nvim`, AI/도구 설정, PowerShell profile을 일반 파일로 배포, 관리자 권한 불필요)
 - `windows/`, `kyolim/`, `ava/` — chezmoi 전환 이전 Windows 동결 사본 (`windows/tests/`는 회귀 테스트 유지)
 - `tests/chezmoi-windows.ps1` — Windows (`ava`, `kyolim`) chezmoi 렌더링·이전·복구 격리 회귀 테스트
+- `chezmoi/.chezmoitemplates/host-aliases.json` — hostname이 논리 host 이름과 다른 머신의 대응 (`crong` → `kyolim`). `windows/install.ps1`, `scripts/windows-dotfiles.ps1`, `chezmoi/.chezmoi.toml.tmpl`이 같은 파일을 읽는다
 
 ## Gotchas
 

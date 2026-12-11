@@ -31,7 +31,19 @@ $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $HomePath = if ($HomeDir) { [System.IO.Path]::GetFullPath($HomeDir) } else { [System.IO.Path]::GetFullPath($env:USERPROFILE) }
 
 if (-not $HostName -and -not $Restore) {
-    $detected = ([System.Net.Dns]::GetHostName()).ToLowerInvariant()
+    # A machine whose hostname differs from its host name is mapped in
+    # chezmoi/.chezmoitemplates/host-aliases.json, the same file windows/install.ps1 and
+    # chezmoi/.chezmoi.toml.tmpl read.
+    $detected = if ($env:TEST_HOST) {
+        $env:TEST_HOST.ToLowerInvariant()
+    } else {
+        ([System.Net.Dns]::GetHostName()).ToLowerInvariant()
+    }
+    $hostAliasesPath = Join-Path $Root "chezmoi\.chezmoitemplates\host-aliases.json"
+    if (Test-Path -LiteralPath $hostAliasesPath) {
+        $hostAliases = Get-Content -LiteralPath $hostAliasesPath -Raw | ConvertFrom-Json -AsHashtable
+        if ($hostAliases.Contains($detected)) { $detected = $hostAliases[$detected] }
+    }
     if ($detected -notin @("ava", "kyolim")) {
         throw "Unsupported Windows host '$detected'. Pass -HostName ava or kyolim."
     }

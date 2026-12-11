@@ -33,11 +33,21 @@ Set-StrictMode -Version Latest
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $Worker = Join-Path $RepoRoot "scripts\windows-dotfiles.ps1"
 
+# Machines whose hostname differs from their host name. scripts/windows-dotfiles.ps1 and
+# chezmoi/.chezmoi.toml.tmpl read the same file.
+$HostAliasesPath = Join-Path $RepoRoot "chezmoi\.chezmoitemplates\host-aliases.json"
+$HostAliases = if (Test-Path -LiteralPath $HostAliasesPath) {
+    Get-Content -LiteralPath $HostAliasesPath -Raw | ConvertFrom-Json -AsHashtable
+} else {
+    @{}
+}
+
 $CurrentHost = if ($env:TEST_HOST) {
     $env:TEST_HOST.ToLowerInvariant()
 } else {
     ([System.Net.Dns]::GetHostName()).ToLowerInvariant()
 }
+if ($HostAliases.Contains($CurrentHost)) { $CurrentHost = $HostAliases[$CurrentHost] }
 
 if ($Restore) {
     $restoreArgs = @{ Restore = $Restore }
