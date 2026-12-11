@@ -124,6 +124,7 @@ try {
         @("girl", ".gitconfig", "$Repo\chezmoi\.chezmoitemplates\common\.gitconfig"),
         @("eve", ".gemini/antigravity-cli/settings.json", "$Repo\chezmoi\.chezmoitemplates\common\.gemini\antigravity-cli\settings.json"),
         @("kyolim", ".key", "$Repo\chezmoi\.chezmoitemplates\windows\.key"),
+        @("KYOLIM", ".key", "$Repo\chezmoi\.chezmoitemplates\windows\.key"),
         @("eve", ".key", "$Repo\chezmoi\.chezmoitemplates\eve\.key"),
         @("kyolim", "OneDrive/Documents/PowerShell/Microsoft.PowerShell_profile.ps1", "$Repo\chezmoi\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"),
         @("kyolim", "OneDrive/Documents/PowerShell/profile.ps1", "$Repo\chezmoi\OneDrive\Documents\PowerShell\profile.ps1"),
@@ -143,6 +144,40 @@ try {
     $secretNames = "OPENAI_API_KEY|ZAI_API_KEY|Z_AI_API_KEY|CONTEXT7_API_KEY|BRAVE_API_KEY|ANTHROPIC_API_KEY|WAKATIME_API_KEY|GEMINI_API_KEY|FIGMA_PAT"
     Assert-True (-not [bool]($profilePs1 -split "`n" | Where-Object { $_ -match ('^\$env:(' + $secretNames + ')\s*=') })) "profile.ps1 must not assign secrets"
     Assert-True (-not [bool]($profilePs1 -split "`n" | Where-Object { $_ -match 'sops' -and $_ -match 'Invoke-Expression' })) "secret block must not use Invoke-Expression"
+
+    # The decrypt block itself: run it in a child pwsh with a stub sops and a temp ~/.key
+    $blockLines = $profilePs1 -split "`n"
+    $blockStart = -1
+    for ($i = 0; $i -lt $blockLines.Length; $i++) {
+        if ($blockLines[$i].StartsWith("if (-not `$env:SOPS_AGE_KEY_FILE)")) { $blockStart = $i; break }
+    }
+    Assert-True ($blockStart -ge 0) "profile.ps1 must contain the ~/.key decrypt block"
+    $blockEnd = $blockStart
+    while (($blockEnd -lt $blockLines.Length) -and ($blockLines[$blockEnd] -ne "")) { $blockEnd++ }
+    $blockFile = Join-Path $renderCfg "sops-block.ps1"
+    [System.IO.File]::WriteAllText($blockFile, (($blockLines[$blockStart..($blockEnd - 1)] -join "`n") + "`n"), $Utf8NoBom)
+    $blockHome = Join-Path $renderCfg "block-home"
+    New-Item -ItemType Directory -Path $blockHome -Force | Out-Null
+    [System.IO.File]::WriteAllText("$blockHome\.key", "ciphertext", $Utf8NoBom)
+    $blockRun = {
+        function global:sops { "A=B=C", "export X=1", " D=1"; $global:LASTEXITCODE = [int]$env:SBX_SOPS_EXIT }
+        Set-Variable -Name HOME -Value $env:SBX_HOME -Force
+        $warnings = @(. $env:SBX_BLOCK 3>&1 | Where-Object { $_ -is [System.Management.Automation.WarningRecord] })
+        "A=[$($env:A)] X=$([bool]$env:X) D=$([bool]$env:D) warnings=$($warnings.Count) continued"
+    }.ToString()
+    $env:SBX_BLOCK = $blockFile
+    $env:SBX_SOPS_EXIT = "0"
+    $env:SBX_HOME = $blockHome
+    $blockOut = @(& pwsh -NoProfile -Command $blockRun 2>&1)
+    Assert-True (($blockOut -join "`n") -match "A=\[B=C\] X=False D=False warnings=0 continued") "decrypt block must parse KEY=VALUE lines only (got: $($blockOut -join ' '))"
+    $env:SBX_SOPS_EXIT = "1"
+    $blockOut = @(& pwsh -NoProfile -Command $blockRun 2>&1)
+    Assert-True (($blockOut -join "`n") -match "A=\[\] X=False D=False warnings=1 continued") "decrypt block must warn once and continue after a failed decrypt (got: $($blockOut -join ' '))"
+    $env:SBX_SOPS_EXIT = "0"
+    $env:SBX_HOME = $renderCfg
+    $blockOut = @(& pwsh -NoProfile -Command $blockRun 2>&1)
+    Assert-True (($blockOut -join "`n") -match "A=\[\] X=False D=False warnings=0 continued") "decrypt block must skip silently without ~/.key (got: $($blockOut -join ' '))"
+    Remove-Item Env:SBX_SOPS_EXIT, Env:SBX_BLOCK, Env:SBX_HOME -ErrorAction SilentlyContinue
 
     # POSIX non-regression: eve/axiom/girl/auxo must not receive AppData or .claude/settings.local.json
     foreach ($h in @("eve", "axiom", "girl", "auxo")) {

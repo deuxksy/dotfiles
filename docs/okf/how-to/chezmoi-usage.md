@@ -63,6 +63,8 @@ pwsh -NoProfile -File windows/install.ps1 -Restore "$env:USERPROFILE\.local\stat
 - PowerShell profile은 `$PROFILE`이 OneDrive로 redirect된 경로에 있어 두 머신이 OneDrive로 같은 파일을 공유합니다. profile 원본에는 host별 분기를 넣지 않습니다. 한쪽 머신에 적용하면 다른 머신의 `$PROFILE`도 바뀌므로 `ava`를 먼저 준비합니다. 준비는 sops 설치, `~/.config/sops/age/keys.txt`, `windows/install.ps1`로 `~/.key`를 받는 것입니다. 준비되지 않은 머신에서는 API key 환경 변수가 비어 있습니다
 - `~/.key`는 shell 기동 때 `sops -d ~/.key`로 풀립니다. `SOPS_AGE_KEY_FILE`이 비어 있으면 `~/.config/sops/age/keys.txt`를 씁니다
 - 기존 비관리 파일을 원본과 다른 내용으로 처음 가져올 때는 worker가 `Preserve local change`로 멈춥니다. 해당 파일을 `~/.local/state/dotfiles-backups/` 아래로 옮긴 뒤 다시 실행합니다
+- 이때 옮긴 원본은 `-Restore`로 되돌아오지 않습니다. backup directory에서 직접 복사합니다. OneDrive 폴더에서 파일을 옮기거나 지우면 반대편 머신에서도 사라지므로, 반대편 머신은 worker를 다시 실행해야 합니다
+- 이 backup directory에는 평문 secret이 든 옛 `profile.ps1`이 남습니다. 새 profile이 동작하는지 확인한 뒤 삭제합니다
 - omp-manager나 `Update-Profile`로 `$PROFILE`을 직접 고쳤다면 `chezmoi --source ./chezmoi re-add <대상 절대 경로>`로 원본에 반영합니다. 경로 argument는 cwd 기준이라 저장소 안에서는 절대 경로를 씁니다. template인 5.1 profile은 원본을 직접 고칩니다
 
 ## 2. 공통 설정과 호스트별 설정

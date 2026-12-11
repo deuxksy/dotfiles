@@ -1,4 +1,4 @@
-{{- $host := default .chezmoi.hostname (get . "host") -}}
+{{- $host := default .chezmoi.hostname (get . "host") | lower -}}
 {{- if eq $host "axiom" -}}
 {{- include ".chezmoitemplates/axiom/.key" -}}
 {{- else if eq $host "girl" -}}
