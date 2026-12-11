@@ -70,7 +70,9 @@ function Get-Sha256Hex([byte[]]$Bytes) {
 function Test-IsReparsePoint([string]$Path) {
     $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
     if ($null -eq $item) { return $false }
-    return (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)
+    # Every entry in a OneDrive-synced folder (Known Folder redirect) carries the ReparsePoint bit as a
+    # cloud file, so the bit alone cannot tell it from a symlink or Junction. Only a non-empty LinkType is a link.
+    return ((($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) -and [bool]$item.LinkType)
 }
 
 function Get-RawLinkTarget([string]$Path) {
