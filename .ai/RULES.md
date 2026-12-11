@@ -99,10 +99,12 @@ mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: 
   - rule·설정은 이 디렉토리 사본에만 수정한다. `base/`의 같은 파일은 stow 배포 중인 호스트용 동결 사본이다 (2026-12-06 결정)
   - 배포는 경로 한정 `chezmoi --source ./chezmoi apply <path>` — 전체 `apply`는 agy 등이 로컬에서 갱신한 파일을 덮어쓴다
   - `.codex/rules/default.rules`는 호스트별 승인 기록이라 관리 제외 (`chezmoi/.chezmoiignore`)
+- `chezmoi/OneDrive/Documents/` — ava·kyolim PowerShell profile 원본. `$PROFILE`이 OneDrive Known Folder redirect로 `%USERPROFILE%\OneDrive\Documents\`에 있다. pwsh 7과 Windows PowerShell 5.1은 `PowerShell/Microsoft.PowerShell_profile.ps1` 단일 원본을 공유하고(5.1은 `include` template), `PowerShell/profile.ps1`은 기동 때 `sops -d ~/.key`를 파싱해 secret env 변수를 채운다. [설계](../docs/superpowers/specs/2026-12-10-windows-powershell-profile-design.md)
+- `chezmoi/.chezmoitemplates/windows/.key` — Windows용 secret 원본 (sops 암호문). `private_dot_key.tmpl`이 `ava`, `kyolim`에서 `include`한다.
 
 ## Key Files (Windows — kyolim, ava)
 
-- `windows/install.ps1` + `scripts/windows-dotfiles.ps1` — Windows chezmoi 배포·백업·복구 진입점 (`AppData/Local/nvim` 및 AI/도구 설정 일반 파일 배포, 관리자 권한 불필요)
+- `windows/install.ps1` + `scripts/windows-dotfiles.ps1` — Windows chezmoi 배포·백업·복구 진입점 (`AppData/Local/nvim`, AI/도구 설정, PowerShell profile을 일반 파일로 배포, 관리자 권한 불필요)
 - `windows/`, `kyolim/`, `ava/` — chezmoi 전환 이전 Windows 동결 사본 (`windows/tests/`는 회귀 테스트 유지)
 - `tests/chezmoi-windows.ps1` — Windows (`ava`, `kyolim`) chezmoi 렌더링·이전·복구 격리 회귀 테스트
 
@@ -123,6 +125,9 @@ mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: 
 - hermes-agent: model명 점→하이픈 변환, API key는 sops only, CLI/gateway config 독립 (상세는 nix/mo/.hermes/ 참조)
 - Windows 호스트(ava, kyolim)는 `chezmoi/` 단일 소스 + `pwsh` 기반 배포(`windows/install.ps1` + `scripts/windows-dotfiles.ps1`) — stow 미사용
 - Windows에서 .ps1 실행은 `pwsh` 사용 — powershell.exe(PS 5.1)은 UTF-8 no-BOM 한글 파일을 ANSI로 오독해 파싱 실패
+- ava·kyolim의 `$PROFILE`은 OneDrive로 redirect된 `%USERPROFILE%\OneDrive\Documents\{PowerShell,WindowsPowerShell}`에 있다. 두 머신이 OneDrive로 같은 파일을 공유하므로 profile 원본에 host 조건부 분기를 넣지 않는다. omp-manager·`Update-Profile`이 `$PROFILE`을 직접 고치면 apply가 `Preserve local change`로 막힌다 → `chezmoi re-add`로 원본에 반영하거나 되돌린다
+- OneDrive로 redirect된 폴더의 항목은 모두 `ReparsePoint` attribute를 갖는다(`LinkType`은 비어 있음). `scripts/windows-dotfiles.ps1`의 link 판정은 bit와 `LinkType`을 함께 본다 — bit만 보면 OneDrive 경로를 legacy link로 오판해 `Linked parent directory`로 멈춘다
+- `chezmoi --source ./chezmoi`의 경로 argument는 cwd 기준이다 — 저장소 안에서 실행할 때는 대상을 절대 경로로 넘긴다
 - OpenWrt 라우터(arv, steward)의 네트워크 구성은 [인프라 문서](../docs/okf/reference/infrastructure.md) 참조. 라우터에는 Stow 미사용
 - apm CLI가 manifest 쓰기 시 `~/.apm/apm.yml` symlink를 rename으로 교체할 수 있음 → `rm -f ~/.apm/apm.yml && stow --no-folding -R -t ~ base` 복구 후 lock도 repo 이관(commit 필요)
 - apm MCP config 변경은 기존 엔트리 제거 후 재설치 필요 (동일 이름 갱신 안 됨)

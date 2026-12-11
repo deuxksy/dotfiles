@@ -51,12 +51,19 @@ pwsh -NoProfile -File windows/install.ps1 -Restore "$env:USERPROFILE\.local\stat
 | `%USERPROFILE%\.gitconfig` | `dot_gitconfig.tmpl` (`windows/.gitconfig`) | Windows 전용 설정 렌더링 |
 | `%USERPROFILE%\.wezterm.lua` | `dot_wezterm.lua` | 공통 설정 |
 | `%USERPROFILE%\.apm\apm.yml`, `apm.lock.yaml` | `dot_apm/*` | 로컬 `apm.lock.yaml` 차이 시 보존 |
+| `%USERPROFILE%\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1` | `OneDrive/Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | pwsh 7과 Windows PowerShell 5.1의 단일 원본. 5.1은 `OneDrive/Documents/WindowsPowerShell/`의 template이 같은 원본을 `include` |
+| `%USERPROFILE%\OneDrive\Documents\PowerShell\profile.ps1` | `OneDrive/Documents/PowerShell/profile.ps1` | 기동 시 `sops -d ~/.key`를 파싱해 secret env 변수를 채움. 평문 없음 |
+| `%USERPROFILE%\.key` | `private_dot_key.tmpl` (`.chezmoitemplates/windows/.key`) | sops 암호문 그대로 배포 |
 
 ### 주의사항
 
 - `chezmoi`는 모든 관리 대상을 일반 파일로 배포하므로 파일 심볼릭 링크 생성을 위한 관리자 권한이나 Developer Mode가 필요하지 않습니다
 - 전환 이전 `windows/`, `kyolim/`, `ava/` 원본은 참고용 동결 사본으로 유지됩니다
 - `.claude`, `.codex`, `.gemini`의 runtime data는 Windows 로컬에 두고 추적 대상 설정만 관리합니다
+- PowerShell profile은 `$PROFILE`이 OneDrive로 redirect된 경로에 있어 두 머신이 OneDrive로 같은 파일을 공유합니다. profile 원본에는 host별 분기를 넣지 않습니다. 한쪽 머신에 적용하면 다른 머신의 `$PROFILE`도 바뀌므로 `ava`를 먼저 준비합니다. 준비는 sops 설치, `~/.config/sops/age/keys.txt`, `windows/install.ps1`로 `~/.key`를 받는 것입니다. 준비되지 않은 머신에서는 API key 환경 변수가 비어 있습니다
+- `~/.key`는 shell 기동 때 `sops -d ~/.key`로 풀립니다. `SOPS_AGE_KEY_FILE`이 비어 있으면 `~/.config/sops/age/keys.txt`를 씁니다
+- 기존 비관리 파일을 원본과 다른 내용으로 처음 가져올 때는 worker가 `Preserve local change`로 멈춥니다. 해당 파일을 `~/.local/state/dotfiles-backups/` 아래로 옮긴 뒤 다시 실행합니다
+- omp-manager나 `Update-Profile`로 `$PROFILE`을 직접 고쳤다면 `chezmoi --source ./chezmoi re-add <대상 절대 경로>`로 원본에 반영합니다. 경로 argument는 cwd 기준이라 저장소 안에서는 절대 경로를 씁니다. template인 5.1 profile은 원본을 직접 고칩니다
 
 ## 2. 공통 설정과 호스트별 설정
 
