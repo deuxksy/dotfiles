@@ -3,6 +3,8 @@
 {{- include ".chezmoitemplates/axiom/.key" -}}
 {{- else if eq $host "girl" -}}
 {{- include ".chezmoitemplates/girl/.key" -}}
+{{- else if has $host (list "ava" "kyolim") -}}
+{{- include ".chezmoitemplates/windows/.key" -}}
 {{- else -}}
 {{- include ".chezmoitemplates/eve/.key" -}}
 {{- end -}}

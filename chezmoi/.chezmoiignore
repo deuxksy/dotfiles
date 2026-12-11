@@ -3,6 +3,7 @@ apm-install.sh
 {{ $host := default .chezmoi.hostname (get . "host") | lower -}}
 {{ if not (has $host (list "ava" "kyolim")) -}}
 AppData
+OneDrive
 .claude/settings.local.json
 {{ end -}}
 {{ if not (has $host (list "eve" "axiom" "girl")) -}}
@@ -14,11 +15,11 @@ AppData
 .function
 {{ if not (has $host (list "ava" "kyolim")) -}}
 .gitconfig
+.key
 .wezterm.lua
 {{ end -}}
 .gitconfig.local
 .homebrew
-.key
 .path
 .ssh
 .tmux.conf

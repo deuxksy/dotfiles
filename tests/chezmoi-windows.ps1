@@ -88,18 +88,22 @@ try {
         Assert-True ($scripts.Count -eq 0) "$h should have 0 managed scripts"
         foreach ($req in @(
             ".apm/apm.yml", ".apm/apm.lock.yaml",
+            ".key",
             ".claude/CLAUDE.md", ".claude/rules/00-profile.md", ".claude/settings.local.json",
             ".codex/AGENTS.md",
             ".gemini/GEMINI.md", ".gemini/rules/00-profile.md", ".gemini/antigravity-cli/settings.json",
             ".gitconfig", ".wezterm.lua",
             "AppData/Local/nvim/init.lua", "AppData/Local/nvim/lua/plugins/lsp.lua",
-            "AppData/Local/nvim/.claude/settings.local.json"
+            "AppData/Local/nvim/.claude/settings.local.json",
+            "OneDrive/Documents/PowerShell/Microsoft.PowerShell_profile.ps1",
+            "OneDrive/Documents/PowerShell/profile.ps1",
+            "OneDrive/Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1"
         )) {
             Assert-True ($managed -contains $req) "$h missing $req"
         }
         foreach ($excl in @(
             ".zshrc", ".zshenv", ".alias", ".function", ".path", ".tmux.conf",
-            ".key", ".ssh/config", ".wakatime.cfg", ".codex/rules/default.rules",
+            ".ssh/config", ".wakatime.cfg", ".codex/rules/default.rules",
             ".config/nvim/init.lua", "Brewfile", "Brewfile-sudo", "CLAUDE.md"
         )) {
             Assert-True ($managed -notcontains $excl) "$h must exclude $excl"
@@ -118,7 +122,12 @@ try {
         @("eve", ".gitconfig", "$Repo\chezmoi\.chezmoitemplates\common\.gitconfig"),
         @("axiom", ".gitconfig", "$Repo\chezmoi\.chezmoitemplates\common\.gitconfig"),
         @("girl", ".gitconfig", "$Repo\chezmoi\.chezmoitemplates\common\.gitconfig"),
-        @("eve", ".gemini/antigravity-cli/settings.json", "$Repo\chezmoi\.chezmoitemplates\common\.gemini\antigravity-cli\settings.json")
+        @("eve", ".gemini/antigravity-cli/settings.json", "$Repo\chezmoi\.chezmoitemplates\common\.gemini\antigravity-cli\settings.json"),
+        @("kyolim", ".key", "$Repo\chezmoi\.chezmoitemplates\windows\.key"),
+        @("eve", ".key", "$Repo\chezmoi\.chezmoitemplates\eve\.key"),
+        @("kyolim", "OneDrive/Documents/PowerShell/Microsoft.PowerShell_profile.ps1", "$Repo\chezmoi\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1"),
+        @("kyolim", "OneDrive/Documents/PowerShell/profile.ps1", "$Repo\chezmoi\OneDrive\Documents\PowerShell\profile.ps1"),
+        @("kyolim", "OneDrive/Documents/WindowsPowerShell/Microsoft.PowerShell_profile.ps1", "$Repo\chezmoi\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1")
     )
     foreach ($p in $renderPairs) {
         $actual = Get-ChezmoiCatBytes -HomeDir $renderHome -CfgDir $renderCfg -HostName $p[0] -RelPath $p[1]
@@ -129,11 +138,18 @@ try {
         }
     }
 
+    # Rendered profile.ps1 must not assign secrets, and must parse ~/.key instead of executing it
+    $profilePs1 = [System.Text.Encoding]::UTF8.GetString((Get-ChezmoiCatBytes -HomeDir $renderHome -CfgDir $renderCfg -HostName "kyolim" -RelPath "OneDrive/Documents/PowerShell/profile.ps1"))
+    $secretNames = "OPENAI_API_KEY|ZAI_API_KEY|Z_AI_API_KEY|CONTEXT7_API_KEY|BRAVE_API_KEY|ANTHROPIC_API_KEY|WAKATIME_API_KEY|GEMINI_API_KEY|FIGMA_PAT"
+    Assert-True (-not [bool]($profilePs1 -split "`n" | Where-Object { $_ -match ('^\$env:(' + $secretNames + ')\s*=') })) "profile.ps1 must not assign secrets"
+    Assert-True (-not [bool]($profilePs1 -split "`n" | Where-Object { $_ -match 'sops' -and $_ -match 'Invoke-Expression' })) "secret block must not use Invoke-Expression"
+
     # POSIX non-regression: eve/axiom/girl/auxo must not receive AppData or .claude/settings.local.json
     foreach ($h in @("eve", "axiom", "girl", "auxo")) {
         $managed = @(chezmoi -S "$Repo\chezmoi" -D $renderHome -c "$renderCfg\chezmoi.toml" --persistent-state "$renderCfg\state.boltdb" --cache "$renderCfg\cache" --override-data "{`"host`":`"$h`"}" managed --include=files)
         Assert-True (@($managed | Where-Object { $_ -like "AppData/*" }).Count -eq 0) "$h must not include AppData/*"
         Assert-True ($managed -notcontains ".claude/settings.local.json") "$h must not include .claude/settings.local.json"
+        Assert-True (@($managed | Where-Object { $_ -like "OneDrive/*" }).Count -eq 0) "$h must not include OneDrive/*"
     }
     Write-Output "windows rendering & POSIX non-regression checks passed"
 
@@ -201,6 +217,21 @@ try {
     [System.IO.File]::Delete("$kHome\.wezterm.lua")
     New-Item -ItemType SymbolicLink -Path "$kHome\.wezterm.lua" -Target "$Repo\windows\.wezterm.lua" -Force | Out-Null
 
+    # Negative guard 4: a symlink whose target is missing must still be treated as a link
+    [System.IO.File]::Delete("$kHome\.wezterm.lua")
+    New-Item -ItemType SymbolicLink -Path "$kHome\.wezterm.lua" -Target "$extDir\dangling-target.lua" -Force | Out-Null
+    Invoke-ExpectError { & $Worker @kCommon -DryRun } "Unexpected link" "Dangling .wezterm.lua symlink"
+    [System.IO.File]::Delete("$kHome\.wezterm.lua")
+
+    # Negative guard 5: a hard link is a regular file, not a link
+    $hardSrc = Join-Path $extDir "hard-wezterm.lua"
+    [System.IO.File]::WriteAllBytes($hardSrc, (Get-ChezmoiCatBytes -HomeDir $kHome -CfgDir $kCfg -HostName "kyolim" -RelPath ".wezterm.lua"))
+    New-Item -ItemType HardLink -Path "$kHome\.wezterm.lua" -Target $hardSrc -Force | Out-Null
+    $hardOut = @(& $Worker @kCommon -DryRun)
+    Assert-True (-not (($hardOut -join "`n") -match "Unexpected link|Linked parent")) "Hard-linked .wezterm.lua must be a regular file"
+    [System.IO.File]::Delete("$kHome\.wezterm.lua")
+    New-Item -ItemType SymbolicLink -Path "$kHome\.wezterm.lua" -Target "$Repo\windows\.wezterm.lua" -Force | Out-Null
+
     # Dry-run check
     $dryOut = @(& $Worker @kCommon -DryRun)
     foreach ($d in @("AppData/Local/nvim", ".claude/rules", ".codex/rules", ".gemini/rules", ".config/claude")) {
@@ -264,7 +295,7 @@ exit `$p.ExitCode
     }
 
     # Verify managed files are regular files with expected contents
-    foreach ($f in @(".gitconfig", ".wezterm.lua", ".claude\CLAUDE.md", ".claude\settings.local.json", ".claude\rules\00-profile.md", ".codex\AGENTS.md", ".gemini\GEMINI.md", ".apm\apm.yml", "AppData\Local\nvim\init.lua")) {
+    foreach ($f in @(".gitconfig", ".wezterm.lua", ".key", ".claude\CLAUDE.md", ".claude\settings.local.json", ".claude\rules\00-profile.md", ".codex\AGENTS.md", ".gemini\GEMINI.md", ".apm\apm.yml", "AppData\Local\nvim\init.lua", "OneDrive\Documents\PowerShell\profile.ps1")) {
         $p = Join-Path $kHome $f
         Assert-True (Test-Path -LiteralPath $p -PathType Leaf) "$f should exist"
         Assert-True (-not (Test-IsReparse $p)) "$f should be regular file"
@@ -272,6 +303,10 @@ exit `$p.ExitCode
     Assert-BytesEqual "$kHome\.gitconfig" "$Repo\windows\.gitconfig" ".gitconfig matches windows"
     Assert-BytesEqual "$kHome\.wezterm.lua" "$Repo\chezmoi\dot_wezterm.lua" ".wezterm.lua matches chezmoi"
     Assert-BytesEqual "$kHome\AppData\Local\nvim\init.lua" "$Repo\chezmoi\dot_config\nvim\init.lua" "nvim init.lua matches chezmoi"
+    Assert-BytesEqual "$kHome\.key" "$Repo\chezmoi\.chezmoitemplates\windows\.key" ".key matches windows sops file"
+    Assert-BytesEqual "$kHome\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" "$Repo\chezmoi\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" "pwsh 7 profile matches chezmoi"
+    Assert-BytesEqual "$kHome\OneDrive\Documents\PowerShell\profile.ps1" "$Repo\chezmoi\OneDrive\Documents\PowerShell\profile.ps1" "profile.ps1 matches chezmoi"
+    Assert-BytesEqual "$kHome\OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1" "$Repo\chezmoi\OneDrive\Documents\PowerShell\Microsoft.PowerShell_profile.ps1" "5.1 profile matches pwsh 7 source"
 
     # Verify detached files became regular files with exact bytes
     foreach ($det in @(
@@ -300,6 +335,12 @@ exit `$p.ExitCode
     $secondOut = @(& $Worker @kCommon)
     Assert-True (($secondOut -join "`n") -match "kyolim dotfiles are up to date") "Second run must be up to date"
 
+    # Managed PowerShell profile: a local edit must be refused
+    $savedProfilePs1 = [System.IO.File]::ReadAllBytes("$kHome\OneDrive\Documents\PowerShell\profile.ps1")
+    [System.IO.File]::WriteAllText("$kHome\OneDrive\Documents\PowerShell\profile.ps1", "local edit`n", $Utf8NoBom)
+    Invoke-ExpectError { & $Worker @kCommon -DryRun } "Preserve local change" "Unreconciled PowerShell profile.ps1"
+    [System.IO.File]::WriteAllBytes("$kHome\OneDrive\Documents\PowerShell\profile.ps1", $savedProfilePs1)
+
     # Restore safety checks: post-migration edit (before restoring applyBackup) and extra file in unfolded dir
     Assert-True (-not (Test-IsReparse "$kHome\.wezterm.lua")) ".wezterm.lua must be regular file before edit guard test"
     $savedWez = [System.IO.File]::ReadAllBytes("$kHome\.wezterm.lua")
@@ -320,6 +361,9 @@ exit `$p.ExitCode
     }
     foreach ($f in @(".gitconfig", ".wezterm.lua", ".claude\CLAUDE.md", ".claude\settings.aperture", ".codex\config.toml")) {
         Assert-True (Test-IsReparse (Join-Path $kHome $f)) "Restored $f should be symlink again"
+    }
+    foreach ($f in @(".key", "OneDrive\Documents\PowerShell\profile.ps1", "OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1")) {
+        Assert-True (-not (Test-Path -LiteralPath (Join-Path $kHome $f))) "Restore must remove newly created $f"
     }
     Write-Output "kyolim migration, retry, and restore checks passed"
 
