@@ -70,9 +70,9 @@ mise run apm:repair       # apm 상태 점검(chezmoi) 및 symlink 복구(Stow)
 | 디렉토리 | 대상 | 설명 |
 | :--- | :--- | :--- |
 | `chezmoi/` | `axiom`, `eve`, `girl`, `ava`, `kyolim` | 단일 배포 원본 (공통 설정, `.chezmoitemplates/` 호스트·OS별 템플릿, AI agent layer, `.chezmoiignore`, Windows `AppData/Local/nvim/`) |
-| `base/` | Stow 호스트 (`walle`, `auxo`, `bazzite`) | POSIX 공통 설정 (`.zshrc`, `.gitconfig`, `.tmux.conf`, `.apm/`, `.claude/`, `.codex/`, `.gemini/`, `.config/nvim/`, `ghostty`, `himalaya`; chezmoi 호스트 기준 동결 사본) |
+| `base/` | Stow 호스트 (`walle`, `auxo`) | POSIX 공통 설정 (`.zshrc`, `.gitconfig`, `.tmux.conf`, `.apm/`, `.claude/`, `.codex/`, `.gemini/`, `.config/nvim/`, `ghostty`, `himalaya`; chezmoi 호스트 기준 동결 사본) |
 | `axiom/`, `eve/`, `girl/` | macOS / SteamOS | chezmoi 전환 이전의 호스트별 동결 사본 (`Brewfile`, `.tmuxp/`, `.holmes/`, `ttyd`/`webssh2`) |
-| `walle/`, `auxo/`, `bazzite/` | Linux / SteamOS | Stow 호스트별 환경 설정 (`walle-sudo/`는 `/etc/ssh/sshd_config.d/`용) |
+| `walle/`, `auxo/` | Linux | Stow 호스트별 환경 설정 (`walle-sudo/`는 `/etc/ssh/sshd_config.d/`용) |
 | `windows/`, `kyolim/`, `ava/` | Windows | chezmoi 진입점(`windows/install.ps1`), Pester 테스트(`windows/tests/`), 전환 이전 동결 사본 |
 | `docs/` | - | 설계/구현 문서 (OKF, superpowers specs & plans) |
 | `.ai/`, `.githooks/`, `.github/` | - | AI 공유 규칙, Git hooks, Dependabot |

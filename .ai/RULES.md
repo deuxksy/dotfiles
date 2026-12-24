@@ -20,8 +20,9 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환
 ## Commands
 
 ```bash
-# 1커맨드 bootstrap (bazzite·auxo: stow + brew + apm install -g / eve·axiom·girl: chezmoi + brew bundle, apm은 수동)
-./install.sh eve   # eve | axiom | bazzite | girl | auxo
+# 1커맨드 bootstrap (auxo: stow + apm install -g, brew가 있으면 brew bundle)
+# eve·axiom: chezmoi + brew bundle / girl: chezmoi / 세 호스트 모두 apm은 수동
+./install.sh eve   # eve | axiom | girl | auxo
 
 # 패키지 배포 (호스트에 맞게 선택)
 ./install.sh eve --dry-run   # eve 홈은 chezmoi로 배포
@@ -30,7 +31,6 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환
 pwsh -NoProfile -File windows/install.ps1 -DryRun   # Windows (ava/kyolim) chezmoi 점검
 pwsh -NoProfile -File windows/install.ps1           # Windows (ava/kyolim) chezmoi 배포
 stow --no-folding -t ~ base auxo     # Raspberry Pi (Debian)
-stow --no-folding -t ~ base bazzite  # Bazzite
 
 # Brewfile 설치 (stow 배포 후 실행)
 brew bundle -g
@@ -58,10 +58,6 @@ mise run hooks:install    # git config core.hooksPath .githooks
 mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: ~/.apm/apm.yml symlink 복구 + lock 이관
 ```
 
-## Key Files (bazzite)
-
-- `bazzite/.homebrew/Brewfile` — Bazzite 패키지 정의 (stow 배포 후 `~/.homebrew/Brewfile`, `brew bundle -g`로 설치)
-
 ## Key Files (axiom/macOS)
 
 - `axiom/.homebrew/Brewfile` — 전환 이전의 macOS 패키지 정의. 현재 배포 원본은 `chezmoi/`의 axiom Brewfile 템플릿이다.
@@ -74,7 +70,7 @@ mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: 
 
 - `eve/Library/LaunchAgents/local.untether.plist` — untether(Telegram ↔ Claude Code bridge) LaunchAgent 상시 구동. [사용 가이드](../docs/okf/how-to/2026-12-06-untether-launchagent-setup.md)
 
-## Key Files (base — stow 호스트 공통: walle·auxo·bazzite)
+## Key Files (base — stow 호스트 공통: walle·auxo)
 
 - `base/.apm/` — apm user-global manifest·lock (AI agent layer: `targets: [claude, codex]`, MCP 포함, 설계: docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
 - `base/.config/claude/managed-settings.json` — Claude Code managed settings(권한 rule + provider 무관 토글). 시스템 경로 `/Library/Application Support/ClaudeCode/managed-settings.json`이 symlink로 가리킴. provider 설정(token·base URL·모델 매핑)은 `~/.claude/settings.json`의 `env` 블록에 둔다

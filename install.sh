@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # dotfiles bootstrap - OS layer(stow/brew) + AI agent layer(apm)
-# usage: ./install.sh <eve|axiom|bazzite|girl|auxo> [--dry-run]
+# usage: ./install.sh <eve|axiom|girl|auxo> [--dry-run]
 set -euo pipefail
 
-HOST="${1:?usage: ./install.sh <eve|axiom|bazzite|girl|auxo> [--dry-run]}"
+HOST="${1:?usage: ./install.sh <eve|axiom|girl|auxo> [--dry-run]}"
 DRY_RUN="${2:-}"
 REPO="$(cd "$(dirname "$0")" && pwd)"
 
@@ -13,7 +13,6 @@ run() {
 
 case "$HOST" in
   eve|axiom)   PKGS=(base "$HOST") ;;
-  bazzite)     PKGS=(base bazzite) ;;   # mo
   girl|auxo)   PKGS=(base "$HOST") ;;
   *) echo "install.sh: unknown host '$HOST'" >&2; exit 1 ;;
 esac
