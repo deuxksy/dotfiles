@@ -99,6 +99,22 @@ git diff -- chezmoi/dot_tmux.conf
 | `chezmoi --source ./chezmoi managed` | 현재 `chezmoi`가 관리 중인 파일 목록 확인 |
 | `chezmoi doctor` | `chezmoi` 환경 및 의존성 진단 |
 
+## OpenCode 2에서 Tailscale LiteLLM 사용
+
+axiom과 eve는 [`opencode.jsonc`](../../../chezmoi/dot_config/opencode/opencode.jsonc)와 `litellm.md`를 공유합니다. LiteLLM은 Tailnet을 통해 axiom에 접속하며 API 키가 필요 없습니다. 기존 `~/.config/opencode/opencode.json`이 있으면 설정이 병합될 수 있으므로 먼저 별도 이름으로 백업합니다.
+
+```bash
+chezmoi --source ./chezmoi apply "$HOME/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/litellm.md"
+```
+
+작업할 저장소에서 아래 명령으로 요청을 확인합니다. 대화형 세션에서는 `/models`에서 **Qwen4 35B A3B**를 선택합니다.
+
+```bash
+opencode run --model litellm-tailnet/qwen4-35b-a3b 'Reply with exactly OK. Do not use tools.'
+```
+
+LiteLLM이 제공하는 음성 인식·합성과 이미지 생성 모델은 각 HTTP API에서 호출합니다. 모델 ID와 요청 예제는 `~/git/lllm/docs/okf/reference/api.md`에 있습니다.
+
 ## 5. 자동 실행 스크립트 (`run_onchange_`)
 
 - `axiom`, `eve`, `girl`, `ava`, `kyolim`에서는 설치 스크립트와 직접 실행한 `chezmoi apply` 모두 APM 훅을 건너뜁니다. 필요한 경우 사용자가 `apm install -g`를 직접 실행합니다.

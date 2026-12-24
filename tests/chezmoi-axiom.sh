@@ -14,7 +14,10 @@ for path in .zshrc .ssh/config .key .tmuxp/ttyd.yaml Library/LaunchAgents/local.
 done
 if grep -Fxq '.codex/rules/default.rules' "$sandbox/paths"; then exit 1; fi
 if grep -Fxq '.claude/settings.zai' "$sandbox/paths"; then exit 1; fi
-if grep -Eq '^\.config/(opencode/|shell_gpt/cache/)' "$sandbox/paths"; then exit 1; fi
+for path in .config/opencode/opencode.jsonc .config/opencode/litellm.md; do
+  grep -Fxq "$path" "$sandbox/paths"
+done
+if grep -Eq '^\.config/(opencode/opencode\.json$|shell_gpt/cache/)' "$sandbox/paths"; then exit 1; fi
 cm cat "$HOME/.homebrew/Brewfile" | grep -Fxq 'brew "chezmoi"'
 cm cat "$HOME/.homebrew/Brewfile" > "$sandbox/brewfile"
 if grep -Fxq 'brew "apm"' "$sandbox/brewfile"; then exit 1; fi

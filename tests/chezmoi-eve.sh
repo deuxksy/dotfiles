@@ -14,6 +14,11 @@ chmod +x "$sandbox/bin/apm"
 run() { python3 "$repo/scripts/eve-dotfiles.py" "$@"; }
 cm() { chezmoi -S "$repo/chezmoi" --override-data '{"host":"eve"}' "$@"; }
 cm init
+cm managed --include=files > "$sandbox/paths"
+for path in .config/opencode/opencode.jsonc .config/opencode/litellm.md; do
+  grep -Fxq "$path" "$sandbox/paths"
+done
+if grep -Fxq '.config/opencode/opencode.json' "$sandbox/paths"; then exit 1; fi
 echo 'unmanaged edit' > "$HOME/.zshrc"
 if run --dry-run; then exit 1; fi
 rm "$HOME/.zshrc"

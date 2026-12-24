@@ -95,7 +95,6 @@ cask "font-fira-code-nerd-font"
 cask "font-jetbrains-mono-nerd-font"
 
 # GUI Applications
-cask "wezterm@nightly"
 cask "eul"
 cask "hammerspoon"
 cask "maccy"

@@ -95,7 +95,6 @@ cask "font-hack-nerd-font"
 cask "font-fira-code-nerd-font"
 
 # GUI Applications
-cask "wezterm"
 cask "maccy"
 cask "gcloud-cli"
 cask "mitmproxy"

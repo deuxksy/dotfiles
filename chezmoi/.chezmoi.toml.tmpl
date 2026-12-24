@@ -3,6 +3,8 @@
 {{- with index $aliases $host -}}
 {{-   $host = . -}}
 {{- end -}}
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+
 [data]
     host = {{ $host | quote }}
     os = {{ .chezmoi.os | quote }}

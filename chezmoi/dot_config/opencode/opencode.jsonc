@@ -1,0 +1,39 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "litellm-tailnet/qwen4-35b-a3b",
+  "providers": {
+    "litellm-tailnet": {
+      "name": "LiteLLM Tailnet",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://axiom.bun-bull.ts.net:4000/v1"
+      },
+      "models": {
+        "qwen4-35b-a3b": {
+          "name": "Qwen4 35B A3B"
+        }
+      }
+    }
+  },
+  "instructions": [
+    "/Users/crong/.config/opencode/litellm.md"
+  ],
+  "commands": {
+    "stt": {
+      "description": "음성 파일 받아쓰기",
+      "template": "LiteLLM POST http://axiom.bun-bull.ts.net:4000/v1/audio/transcriptions를 qwen3-asr-1.7b로 실제 호출하고 응답의 text를 보여줘. 아래 인자는 로컬 음성 파일 경로야. 파일이 없거나 경로가 비어 있으면 알려줘.\n\n$ARGUMENTS"
+    },
+    "tts": {
+      "description": "텍스트를 음성 파일로 변환",
+      "template": "LiteLLM POST http://axiom.bun-bull.ts.net:4000/v1/audio/speech를 qwen3-tts-1.7b로 실제 호출해. 아래 인자를 읽을 텍스트로 사용하고 voice는 sohee, response_format은 wav로 지정해. 응답을 새 WAV 파일로 저장하고 경로를 알려줘. 텍스트가 비어 있으면 입력을 요청해.\n\n$ARGUMENTS"
+    },
+    "nsfw": {
+      "description": "MOSS로 PNG 이미지 생성",
+      "template": "LiteLLM POST http://axiom.bun-bull.ts.net:4000/v1/images/generations를 moss-image-nsfw로 실제 호출해. 아래 인자를 이미지 프롬프트로 사용하고 응답의 data[0].b64_json을 새 PNG 파일로 저장한 뒤 경로를 알려줘. 프롬프트가 비어 있으면 입력을 요청해.\n\n$ARGUMENTS"
+    },
+    "flux": {
+      "description": "FLUX.2로 PNG 이미지 생성",
+      "template": "LiteLLM POST http://axiom.bun-bull.ts.net:4000/v1/images/generations를 flux2-klein-4b로 실제 호출해. 아래 인자를 이미지 프롬프트로 사용하고 응답의 data[0].b64_json을 새 PNG 파일로 저장한 뒤 경로를 알려줘. 프롬프트가 비어 있으면 입력을 요청해.\n\n$ARGUMENTS"
+    }
+  }
+}

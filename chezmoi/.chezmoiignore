@@ -33,8 +33,17 @@ CLAUDE.md
 Library
 scripts
 {{ end -}}
+{{ if has $host (list "axiom" "eve") -}}
+.wezterm.lua
+{{ end -}}
+{{ if not (has $host (list "axiom" "eve")) -}}
+.config/opencode/opencode.jsonc
+.config/opencode/litellm.md
+{{ end -}}
+{{ if has $host (list "axiom" "eve") -}}
+.config/opencode/opencode.json
+{{ end -}}
 {{ if eq $host "axiom" -}}
-.config/opencode
 .config/shell_gpt/.gitignore
 .config/shell_gpt/cache
 {{ end -}}
