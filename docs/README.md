@@ -17,7 +17,7 @@
 
 ### 🟡 How-To Guides (사용 및 조치)
 - [Chezmoi Usage Guide](okf/how-to/chezmoi-usage.md) - `chezmoi` 초기화, 적용(`apply`), 역반영(`re-add`) 및 주요 명령어
-- [GNU Stow Usage Guide](okf/how-to/stow-usage.md) - `walle`·`auxo` Stow 배포, adopt 및 복구 절차
+- [GNU Stow Usage Guide](okf/how-to/stow-usage.md) - 이전 Stow 배포, adopt 및 복구 절차
 - [NixOS Fcitx5 Setup](okf/how-to/fcitx5-wayland-kde.md) - NixOS KDE Wayland 환경 Fcitx5 한글 입력기 설정
 - [Bazzite Fcitx5 Setup](okf/how-to/bazzite-fcitx5-hangul-setup.md) - Bazzite KDE Wayland 환경 Fcitx5 한글 입력기 설정
 - [ttyd LaunchAgent Setup](okf/how-to/ttyd-brew-launchagent-setup.md) - macOS ttyd brew 설치 및 LaunchAgent 상시 실행, Tailscale 접속

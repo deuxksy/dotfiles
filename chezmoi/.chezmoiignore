@@ -1,6 +1,27 @@
 {{ $host := default .chezmoi.hostname (get . "host") | lower -}}
 .codex/rules/default.rules
-{{ if eq $host "pi" -}}
+{{ if eq $host "walle" -}}
+**
+!.alias
+!.config
+!.config/atuin
+!.config/atuin/config.toml
+!.config/mise
+!.config/mise/config.toml
+!.gitconfig
+!.gitconfig.local
+!.key
+!.path
+!.ssh
+!.ssh/config
+!.tmux.conf
+!.tmuxp
+!.tmuxp/work.yaml
+!.zshenv
+!.zshrc
+!scripts
+!scripts/install_nvtools.sh
+{{ else if eq $host "pi" -}}
 **
 !.alias
 !.config

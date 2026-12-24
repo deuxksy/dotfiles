@@ -1,15 +1,31 @@
 #!/usr/bin/env bash
 # dotfiles bootstrap - OS layer(stow/brew) + AI agent layer(apm)
-# usage: ./install.sh <eve|axiom|girl|auxo> [--dry-run]
+# usage: ./install.sh <eve|axiom|girl|auxo|walle> [--dry-run]
 set -euo pipefail
 
-HOST="${1:?usage: ./install.sh <eve|axiom|girl|auxo> [--dry-run]}"
+HOST="${1:?usage: ./install.sh <eve|axiom|girl|auxo|walle> [--dry-run]}"
 DRY_RUN="${2:-}"
 REPO="$(cd "$(dirname "$0")" && pwd)"
 
 run() {
   if [[ "$DRY_RUN" == "--dry-run" ]]; then echo "[dry-run] $*"; else "$@"; fi
 }
+
+if [[ "$HOST" == walle ]]; then
+  if [[ "$(hostname -s)" != walle ]]; then
+    echo "walle bootstrap requires the walle host" >&2
+    exit 1
+  fi
+  CHEZMOI="$(command -v chezmoi || true)"
+  CHEZMOI="${CHEZMOI:-$HOME/.local/bin/chezmoi}"
+  if [[ "$DRY_RUN" == "--dry-run" ]]; then
+    "$CHEZMOI" --source "$REPO/chezmoi" --override-data '{"host":"walle"}' apply --dry-run
+  else
+    "$CHEZMOI" --source "$REPO/chezmoi" init
+    "$CHEZMOI" --source "$REPO/chezmoi" apply
+  fi
+  exit
+fi
 
 case "$HOST" in
   eve|axiom)   PKGS=(base "$HOST") ;;

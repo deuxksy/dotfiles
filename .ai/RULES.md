@@ -9,8 +9,8 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환
 | axiom | macOS | 개발/일상 | Brewfile |
 | eve | macOS | 개발/일상 | Brewfile |
 | girl | SteamOS | 게임/개발 | mise |
-| auxo | Debian 13 (Raspberry Pi 3 Model B) | 휴대용 헤드리스 서버 | stow: `base` + `auxo` |
-| walle | Proxmox (Debian) | Homelab 서버 (K8s, VM) | stow: `base` + `walle` + `walle-sudo` (root) |
+| auxo | Debian 13 (Raspberry Pi 3 Model B) | 휴대용 헤드리스 서버 | chezmoi `pi` 프로필 |
+| walle | Proxmox (Debian) | Homelab 서버 (K8s, VM) | chezmoi 홈·시스템 SSH |
 | ava | Windows 10 (Surface Pro 6) | SSH 클라이언트 | chezmoi, pwsh |
 | kyolim | Windows 11 (Zenbook 14), hostname `crong` | 개발/일상 | chezmoi, pwsh |
 | arv | OpenWrt (GL-MT3000) | 라우터 | - |
@@ -21,8 +21,8 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환
 
 ```bash
 # 1커맨드 bootstrap (auxo: stow + apm install -g, brew가 있으면 brew bundle)
-# eve·axiom: chezmoi + brew bundle / girl: chezmoi / 세 호스트 모두 apm은 수동
-./install.sh eve   # eve | axiom | girl | auxo
+# eve·axiom: chezmoi + brew bundle / girl·walle: chezmoi
+./install.sh eve   # eve | axiom | girl | auxo | walle
 
 # 패키지 배포 (호스트에 맞게 선택)
 ./install.sh eve --dry-run   # eve 홈은 chezmoi로 배포
@@ -30,7 +30,8 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환
 ./install.sh girl --dry-run  # girl 홈 전환 사전 점검
 pwsh -NoProfile -File windows/install.ps1 -DryRun   # Windows (ava/kyolim) chezmoi 점검
 pwsh -NoProfile -File windows/install.ps1           # Windows (ava/kyolim) chezmoi 배포
-stow --no-folding -t ~ base auxo     # Raspberry Pi (Debian)
+./install.sh walle --dry-run # Proxmox 홈 배포 점검
+# auxo 실기기는 chezmoi pi 프로필 사용. install.sh auxo는 이전 Stow 경로
 
 # Brewfile 설치 (stow 배포 후 실행)
 brew bundle -g
@@ -42,10 +43,8 @@ stow --no-folding -t ~ base  # Git symlink 깨짐 방지
 # secrets 복호화
 eval "$(sops -d ~/.key)"
 
-# walle (Proxmox) — 홈 + root 영역 배포
-stow --no-folding -t ~ base walle # 홈
-sudo apt install -y stow          # Proxmox 최소 설치엔 stow 없음
-sudo stow -t / walle-sudo         # /etc/ssh/sshd_config.d/* (root)
+# walle (Proxmox) — 홈 배포
+./install.sh walle
 
 # Git hooks 설치
 git config core.hooksPath .githooks
@@ -70,7 +69,7 @@ mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: 
 
 - `eve/Library/LaunchAgents/local.untether.plist` — untether(Telegram ↔ Claude Code bridge) LaunchAgent 상시 구동. [사용 가이드](../docs/okf/how-to/2026-12-06-untether-launchagent-setup.md)
 
-## Key Files (base — stow 호스트 공통: walle·auxo)
+## Key Files (base — 이전 Stow 공통 구성)
 
 - `base/.apm/` — apm user-global manifest·lock (AI agent layer: `targets: [claude, codex]`, MCP 포함, 설계: docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
 - `base/.config/claude/managed-settings.json` — Claude Code managed settings(권한 rule + provider 무관 토글). 시스템 경로 `/Library/Application Support/ClaudeCode/managed-settings.json`이 symlink로 가리킴. provider 설정(token·base URL·모델 매핑)은 `~/.claude/settings.json`의 `env` 블록에 둔다
@@ -112,8 +111,7 @@ mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: 
 - `stow --no-folding` 필수: Git은 symlink 디렉토리 내 파일 변경을 추적하지 않음
 - `stow` 충돌 시 기존 파일을 백업 후 제거, 또는 `--adopt` 사용
 - 구형 도구(`~/.gitconfig`, `~/.bashrc`)는 XDG 미지원 → `stow --adopt` 시 충돌 포인트. 신규 CLI는 `~/.config/<app>/` 우선 (basedir 0.8)
-- walle `walle-sudo`: sudoers(`/etc/sudoers.d/`)는 stow symlink 불가 (visudo owner root 검사 ↔ repo 파일 crong 소유) → 수동 관리 + `.stow-local-ignore`. sshd drop-in은 stow OK
-- walle: Proxmox 최소 설치에 stow 미포함 → `apt install stow` 선행
+- walle 시스템 SSH는 root 소유 chezmoi 원본에서 drop-in만 적용하고 `sshd -t`로 검증한다. sudoers는 수동 관리한다. 절차는 [chezmoi 사용 가이드](../docs/okf/how-to/chezmoi-usage.md#walle-홈과-ssh-설정)를 참조한다.
 - Brewfile은 각 호스트 `.homebrew/` 하위에 위치 (`axiom/.homebrew/Brewfile`, `eve/.homebrew/Brewfile`)
 - `base/.claude/.omc/hud-config.json` — OMC HUD 설정 (stow로 연결)
 - hermes-agent: built-in `anthropic` provider는 `ANTHROPIC_BASE_URL` 무시 — `custom_providers` + `api_mode: anthropic_messages` 필수 (Tailscale Aperture 등 프록시 사용 시)

@@ -32,6 +32,10 @@ run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
 CHECK_HOST="${usage_host:-$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )}"
+if [[ "$CHECK_HOST" == walle ]]; then
+  echo "walle uses chezmoi; run ./install.sh walle --dry-run on walle"
+  exit
+fi
 if [[ "$CHECK_HOST" == eve || "$CHECK_HOST" == axiom || "$CHECK_HOST" == girl ]]; then
   echo "$CHECK_HOST deployment covered by test:chezmoi-$CHECK_HOST"
   exit
@@ -122,7 +126,10 @@ check() {
 
 check "git core.hooksPath == .githooks" test "$(git config --get core.hooksPath 2>/dev/null || true)" = ".githooks"
 HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
-if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
+if [[ "$HOST" == walle ]]; then
+  check "chezmoi available" bash -c 'command -v chezmoi || test -x "$HOME/.local/bin/chezmoi"'
+  check "walle files deployed" bash -c 'test -f "$HOME/.zshrc" && test ! -L "$HOME/.zshrc"'
+elif [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
   check "chezmoi available" command -v chezmoi
   if [[ "$HOST" == ava || "$HOST" == kyolim ]]; then
     check "$HOST files deployed" pwsh -NoProfile -Command 'exit ([int](-not (Test-Path "$env:USERPROFILE\.apm\apm.yml") -or -not (Test-Path "$env:LOCALAPPDATA\nvim\init.lua")))'
@@ -176,6 +183,10 @@ run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
 HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
+if [[ "$HOST" == walle ]]; then
+  echo "walle does not deploy APM settings"
+  exit
+fi
 if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
   chezmoi --source "$STOW_DIR/chezmoi" status "$HOME/.apm/apm.yml" "$HOME/.apm/apm.lock.yaml"
   exit

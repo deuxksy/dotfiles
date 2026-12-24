@@ -1,6 +1,6 @@
 # GNU Stow Usage Guide
 
-`axiom`, `eve`, `girl`은 [chezmoi 사용 가이드](./chezmoi-usage.md)를 사용합니다. 이 문서는 GNU Stow로 관리하는 나머지 Linux 호스트(`walle`, `auxo`)의 배포·가져오기·복구 절차를 안내합니다.
+이 문서는 이전 Stow 배포를 유지하거나 복구할 때 참고합니다. `walle`과 `auxo`의 현재 홈 설정은 [chezmoi](./chezmoi-usage.md)로 관리합니다.
 
 ## 1. 호스트별 배포
 
@@ -12,18 +12,6 @@
 # Stow만 단독 실행할 때
 stow --no-folding -t ~ base auxo
 ```
-
-### `walle` (Proxmox / Debian)
-
-Proxmox 최소 설치에는 `stow`가 없으므로 먼저 설치한 뒤 홈(`~`)과 시스템(`/`) 영역을 나누어 배포합니다.
-
-```bash
-sudo apt install -y stow
-stow --no-folding -t ~ base walle
-sudo stow -t / walle-sudo
-```
-
-- `walle-sudo/`의 `/etc/sudoers.d/` 파일은 `visudo`의 root 소유 검사 때문에 Stow 심볼릭 링크를 사용할 수 없습니다. 수동으로 관리하며 `.stow-local-ignore`로 제외하고, `sshd_config.d` drop-in만 Stow로 연결합니다.
 
 ## 2. Stow adopt (기존 홈 파일 가져오기)
 
@@ -39,7 +27,7 @@ git diff
 ## 3. 검증 및 복구 (`mise` tasks)
 
 ```bash
-mise run stow:check auxo   # dry-run 심볼릭 링크 충돌 점검 (auxo | walle)
+mise run stow:check auxo   # dry-run 심볼릭 링크 충돌 점검 (auxo 레거시 패키지)
 mise run apm:repair        # R8 ~/.apm/apm.yml symlink 깨짐 복구 및 lock 이관
 ```
 

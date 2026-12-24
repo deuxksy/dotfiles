@@ -1,5 +1,7 @@
 {{- $host := default .chezmoi.hostname (get . "host") -}}
-{{- if eq $host "girl" -}}
+{{- if eq $host "walle" -}}
+{{- include ".chezmoitemplates/walle/scripts/install_nvtools.sh" -}}
+{{- else if eq $host "girl" -}}
 {{- include ".chezmoitemplates/girl/scripts/install_nvtools.sh" -}}
 {{- else -}}
 {{- include ".chezmoitemplates/eve/scripts/install_nvtools.sh" -}}

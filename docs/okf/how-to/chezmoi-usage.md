@@ -22,6 +22,30 @@ python3 scripts/eve-dotfiles.py --restore "$HOME/.local/state/dotfiles-backups/<
 
 다른 호스트에서는 기존 설치 절차를 따른다. 개별 파일을 반영할 때는 `chezmoi --source ./chezmoi apply <대상 경로>`를 사용한다.
 
+## walle 홈과 SSH 설정
+
+`walle`에서 chezmoi를 설치한 뒤 저장소 루트에서 실행한다. 기존 파일과 충돌이 있는지 먼저 점검한다.
+
+```bash
+./install.sh walle --dry-run
+./install.sh walle
+chezmoi status
+```
+
+시스템 설정의 원본은 `walle-sudo/`다. 실제 호스트에서는 저장소의 `walle-sudo/etc/ssh/sshd_config.d/10-root-login.conf`를 root 소유 원본 디렉터리에 복사해 배포한다. 대상 파일은 root 소유 일반 파일이다. sudoers는 수동으로 관리한다.
+
+```bash
+sudo install -D -m 0644 walle-sudo/etc/ssh/sshd_config.d/10-root-login.conf \
+  /root/.local/share/chezmoi-walle-system/etc/ssh/sshd_config.d/10-root-login.conf
+sudo sh -c 'umask 077
+  /root/.local/share/chezmoi-walle-bin --config /root/.config/chezmoi-walle-system.toml \
+    --source /root/.local/share/chezmoi-walle-system --destination / \
+    apply /etc/ssh/sshd_config.d/10-root-login.conf'
+sudo /usr/sbin/sshd -t
+```
+
+위 명령은 `/root/.local/share/chezmoi-walle-bin`에 root 소유 chezmoi 실행 파일, `/root/.config/chezmoi-walle-system.toml`에 전용 설정을 준비한 상태에서 실행한다. SSH 설정 내용을 변경할 때는 기존 세션을 유지하고 별도 세션에서 접속을 확인한다.
+
 ## Windows (`ava`·`kyolim`) 설치와 이전
 
 Windows에서는 저장소 루트에서 `pwsh`로 실행한다. 관리자 권한 없이 일반 파일/디렉터리로 배포하며, 기존 `AppData/Local/nvim`, `.claude/rules`, `.codex/rules`, `.gemini/rules`, `.config/claude` Junction을 해제하고 추적 중이던 비관리 파일(`.codex/rules/default.rules`, `.claude/settings.aperture`, `.claude/settings.zai`, `.codex/config.toml`, `.config/claude/managed-settings.json`)은 일반 파일로 분리해 보존한다.

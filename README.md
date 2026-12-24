@@ -1,6 +1,6 @@
 # Dotfiles
 
-chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Windows(`ava`, `kyolim`)의 셸·개발 도구·AI 에이전트 설정을 관리하는 크로스플랫폼 dotfiles 저장소입니다. 나머지 Linux 호스트(`walle`, `auxo`)는 GNU Stow로 배포하며, 시크릿은 sops와 age로 암호화합니다.
+chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Windows(`ava`, `kyolim`)의 셸·개발 도구·AI 에이전트 설정을 관리하는 크로스플랫폼 dotfiles 저장소입니다. Linux 호스트 `walle`과 `auxo`의 홈 설정도 chezmoi로 관리하며, 시크릿은 sops와 age로 암호화합니다.
 
 ## Documentation
 
@@ -18,8 +18,8 @@ chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Wi
 | axiom | Mac Studio | macOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | Local LLM 서버 (LM Studio, MLX) + 개발 |
 | eve | Mac mini | macOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | iOS/AOS 개발 전용 |
 | girl | Steam Deck | SteamOS | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | 휴대용 서버 / 게임·개발 |
-| walle | AOOSTAR WTR R1 | Proxmox (Debian) | [stow](docs/okf/how-to/stow-usage.md): `base` + `walle` | Homelab 서버 (K8s, VM) |
-| auxo | Raspberry Pi 3 Model B | Debian 13 (trixie) | [stow](docs/okf/how-to/stow-usage.md): `base` + `auxo` | 휴대용 헤드리스 서버 |
+| walle | AOOSTAR WTR R1 | Proxmox (Debian) | [chezmoi](docs/okf/how-to/chezmoi-usage.md#walle-홈과-ssh-설정) | Homelab 서버 (K8s, VM) |
+| auxo | Raspberry Pi 3 Model B | Debian 13 (trixie) | chezmoi `pi` 프로필 | 휴대용 헤드리스 서버 |
 | ava | Surface Pro 6 | Windows 10 | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | SSH 클라이언트 |
 | kyolim | Asus Zenbook 14 UX3405C | Windows 11 | [chezmoi](docs/okf/how-to/chezmoi-usage.md) | 개발/일상 |
 | pad | iPad Pro 12.9 | iPadOS | - | 미디어 소비, 원격접속 |
@@ -32,12 +32,12 @@ chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Wi
 git clone git@github.com:deuxksy/dotfiles.git ~/git/dotfiles
 cd ~/git/dotfiles
 
-# axiom · eve · girl (chezmoi 사전 점검 및 적용)
-./install.sh <axiom|eve|girl> --dry-run
-./install.sh <axiom|eve|girl>
+# axiom · eve · girl · walle (chezmoi 사전 점검 및 적용)
+./install.sh <axiom|eve|girl|walle> --dry-run
+./install.sh <axiom|eve|girl|walle>
 ```
 
-Windows(`ava`, `kyolim`)는 `pwsh -NoProfile -File windows/install.ps1 -DryRun`으로 점검하고 `pwsh -NoProfile -File windows/install.ps1`으로 적용합니다([Windows Setup Guide](docs/okf/tutorials/windows-setup.md)). 나머지 Linux 호스트(`walle`, `auxo`)는 [GNU Stow Usage Guide](docs/okf/how-to/stow-usage.md)를 참고하세요.
+Windows(`ava`, `kyolim`)는 `pwsh -NoProfile -File windows/install.ps1 -DryRun`으로 점검하고 `pwsh -NoProfile -File windows/install.ps1`으로 적용합니다([Windows Setup Guide](docs/okf/tutorials/windows-setup.md)). `walle`의 시스템 SSH 설정은 [chezmoi 사용 가이드](docs/okf/how-to/chezmoi-usage.md#walle-홈과-ssh-설정)를 참고하세요. 기존 `./install.sh auxo`는 Stow 경로이므로 chezmoi로 전환한 호스트에서는 `chezmoi`를 직접 사용합니다.
 
 ### chezmoi 일상 운영
 
@@ -70,9 +70,9 @@ mise run apm:repair       # apm 상태 점검(chezmoi) 및 symlink 복구(Stow)
 | 디렉토리 | 대상 | 설명 |
 | :--- | :--- | :--- |
 | `chezmoi/` | `axiom`, `eve`, `girl`, `ava`, `kyolim` | 단일 배포 원본 (공통 설정, `.chezmoitemplates/` 호스트·OS별 템플릿, AI agent layer, `.chezmoiignore`, Windows `AppData/Local/nvim/`) |
-| `base/` | Stow 호스트 (`walle`, `auxo`) | POSIX 공통 설정 (`.zshrc`, `.gitconfig`, `.tmux.conf`, `.apm/`, `.claude/`, `.codex/`, `.gemini/`, `.config/nvim/`, `ghostty`, `himalaya`; chezmoi 호스트 기준 동결 사본) |
+| `base/` | 레거시 Stow 구성 | POSIX 공통 설정 (`.zshrc`, `.gitconfig`, `.tmux.conf`, `.apm/`, `.claude/`, `.codex/`, `.gemini/`, `.config/nvim/`, `ghostty`, `himalaya`; chezmoi 호스트 기준 동결 사본) |
 | `axiom/`, `eve/`, `girl/` | macOS / SteamOS | chezmoi 전환 이전의 호스트별 동결 사본 (`Brewfile`, `.tmuxp/`, `.holmes/`, `ttyd`/`webssh2`) |
-| `walle/`, `auxo/` | Linux | Stow 호스트별 환경 설정 (`walle-sudo/`는 `/etc/ssh/sshd_config.d/`용) |
+| `walle/`, `auxo/` | Linux | 이전 Stow 환경 설정 (`walle-sudo/`는 시스템 SSH용 chezmoi 원본) |
 | `windows/`, `kyolim/`, `ava/` | Windows | chezmoi 진입점(`windows/install.ps1`), Pester 테스트(`windows/tests/`), 전환 이전 동결 사본 |
 | `docs/` | - | 설계/구현 문서 (OKF, superpowers specs & plans) |
 | `.ai/`, `.githooks/`, `.github/` | - | AI 공유 규칙, Git hooks, Dependabot |

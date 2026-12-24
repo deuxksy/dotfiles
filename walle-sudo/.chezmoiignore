@@ -1,0 +1,5 @@
+**
+!etc
+!etc/ssh
+!etc/ssh/sshd_config.d
+!etc/ssh/sshd_config.d/10-root-login.conf
