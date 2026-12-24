@@ -30,7 +30,7 @@ Cross-platform dotfiles managed by chezmoi (eve, axiom, girl, ava, kyolim 전환
 pwsh -NoProfile -File windows/install.ps1 -DryRun   # Windows (ava/kyolim) chezmoi 점검
 pwsh -NoProfile -File windows/install.ps1           # Windows (ava/kyolim) chezmoi 배포
 stow --no-folding -t ~ base auxo     # Raspberry Pi (Debian)
-stow --no-folding -t ~ base bazzite  # Bazzite (이전 mo 구성)
+stow --no-folding -t ~ base bazzite  # Bazzite
 
 # Brewfile 설치 (stow 배포 후 실행)
 brew bundle -g
@@ -58,11 +58,9 @@ mise run hooks:install    # git config core.hooksPath .githooks
 mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: ~/.apm/apm.yml symlink 복구 + lock 이관
 ```
 
-## Key Files (bazzite — 이전 mo 구성)
+## Key Files (bazzite)
 
 - `bazzite/.homebrew/Brewfile` — Bazzite 패키지 정의 (stow 배포 후 `~/.homebrew/Brewfile`, `brew bundle -g`로 설치)
-- `nix/nixos/flake.nix`, `nix/nixos/hosts/mo/` — 이전 mo의 NixOS 구성
-- `nix/mo/` — 이전 mo의 dotfiles 및 `.hermes/` 설정
 
 ## Key Files (axiom/macOS)
 
@@ -123,7 +121,6 @@ mise run apm:repair       # chezmoi 호스트: chezmoi status / stow 호스트: 
 - Brewfile은 각 호스트 `.homebrew/` 하위에 위치 (`axiom/.homebrew/Brewfile`, `eve/.homebrew/Brewfile`)
 - `base/.claude/.omc/hud-config.json` — OMC HUD 설정 (stow로 연결)
 - hermes-agent: built-in `anthropic` provider는 `ANTHROPIC_BASE_URL` 무시 — `custom_providers` + `api_mode: anthropic_messages` 필수 (Tailscale Aperture 등 프록시 사용 시)
-- hermes-agent: model명 점→하이픈 변환, API key는 sops only, CLI/gateway config 독립 (상세는 nix/mo/.hermes/ 참조)
 - Windows 호스트(ava, kyolim)는 `chezmoi/` 단일 소스 + `pwsh` 기반 배포(`windows/install.ps1` + `scripts/windows-dotfiles.ps1`) — stow 미사용
 - Windows에서 .ps1 실행은 `pwsh` 사용 — powershell.exe(PS 5.1)은 UTF-8 no-BOM 한글 파일을 ANSI로 오독해 파싱 실패
 - ava·kyolim의 `$PROFILE`은 OneDrive로 redirect된 `%USERPROFILE%\OneDrive\Documents\{PowerShell,WindowsPowerShell}`에 있다. 두 머신이 OneDrive로 같은 파일을 공유하므로 profile 원본에 host 조건부 분기를 넣지 않는다. omp-manager·`Update-Profile`이 `$PROFILE`을 직접 고치면 apply가 `Preserve local change`로 막힌다 → `chezmoi re-add`로 원본에 반영하거나 되돌린다

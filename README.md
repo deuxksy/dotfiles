@@ -41,11 +41,13 @@ Windows(`ava`, `kyolim`)는 `pwsh -NoProfile -File windows/install.ps1 -DryRun`�
 
 ### chezmoi 일상 운영
 
+axiom과 eve에서는 저장소 루트에서 `chezmoi --source "$PWD/chezmoi" init`을 한 번 실행해 기본 원본을 지정합니다. 기존 chezmoi 설정을 직접 수정했다면 백업한 뒤 초기화합니다.
+
 ```bash
-chezmoi --source ./chezmoi status
-chezmoi --source ./chezmoi diff
-chezmoi --source ./chezmoi apply <대상 경로>   # 경로 한정 적용 권장
-chezmoi --source ./chezmoi re-add <대상 경로>  # 홈 일반 파일 수정분 역반영
+chezmoi status
+chezmoi diff
+chezmoi apply <대상 경로>   # 경로 한정 적용 권장
+chezmoi re-add <대상 경로>  # 홈 일반 파일 수정분 역반영
 ```
 
 전환 시 생성된 백업으로 복구(`python3 scripts/eve-dotfiles.py --restore "$HOME/.local/state/dotfiles-backups/<백업 이름>"`)할 수 있으며, 자세한 사용법은 [Chezmoi Usage Guide](docs/okf/how-to/chezmoi-usage.md)를 참조하세요.
@@ -72,6 +74,5 @@ mise run apm:repair       # apm 상태 점검(chezmoi) 및 symlink 복구(Stow)
 | `axiom/`, `eve/`, `girl/` | macOS / SteamOS | chezmoi 전환 이전의 호스트별 동결 사본 (`Brewfile`, `.tmuxp/`, `.holmes/`, `ttyd`/`webssh2`) |
 | `walle/`, `auxo/`, `bazzite/` | Linux / SteamOS | Stow 호스트별 환경 설정 (`walle-sudo/`는 `/etc/ssh/sshd_config.d/`용) |
 | `windows/`, `kyolim/`, `ava/` | Windows | chezmoi 진입점(`windows/install.ps1`), Pester 테스트(`windows/tests/`), 전환 이전 동결 사본 |
-| `nix/` | NixOS | 이전 NixOS `mo` 설정 아카이브 |
 | `docs/` | - | 설계/구현 문서 (OKF, superpowers specs & plans) |
 | `.ai/`, `.githooks/`, `.github/` | - | AI 공유 규칙, Git hooks, Dependabot |
