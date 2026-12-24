@@ -1,0 +1,6 @@
+{{- $host := default .chezmoi.hostname (get . "host") -}}
+{{- if eq $host "pi" -}}
+{{- include ".chezmoitemplates/pi/.tmuxp/work.yaml" -}}
+{{- else -}}
+{{- include ".chezmoitemplates/common/dot_tmuxp/work.yaml" -}}
+{{- end -}}

@@ -1,6 +1,21 @@
-.codex/rules/default.rules
-apm-install.sh
 {{ $host := default .chezmoi.hostname (get . "host") | lower -}}
+.codex/rules/default.rules
+{{ if eq $host "pi" -}}
+**
+!.alias
+!.config
+!.config/mise
+!.config/mise/config.toml
+!.gitconfig
+!.gitconfig.local
+!.path
+!.tmux.conf
+!.tmuxp
+!.tmuxp/work.yaml
+!.zshenv
+!.zshrc
+{{ else -}}
+apm-install.sh
 {{ if not (has $host (list "ava" "kyolim")) -}}
 AppData
 OneDrive
@@ -76,4 +91,5 @@ Library/LaunchAgents/local.ttyd.plist
 .wakatime.cfg
 .zshenv
 Brewfile
+{{ end -}}
 {{ end -}}

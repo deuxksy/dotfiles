@@ -1,0 +1,7 @@
+[tools]
+node = "24"
+python = "3.12"
+uv = "latest"
+sops = "latest"
+neovim = "stable"
+chezmoi = "latest"
