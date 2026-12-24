@@ -73,6 +73,10 @@ def save_preferences(db, user_id: int, preferences: dict):
 - 보안 점검: `git commit` 전 파일들에 보안 취약 확인
 - 커밋 메시지: [Conventional Commits](https://www.conventionalcommits.org) 따른다
   - 커밋 말머리는 영어로 작성, 메시지는 한국어로 작성
+- Branch 이름은 `<type>/<kebab-case 주제>`로 짓는다. 예: `feature/image-models-litellm`
+  - `type`은 Conventional Commits 말머리를 그대로 쓰되, 기능은 `feat` 대신 `feature`다: `feature/`, `fix/`, `docs/`, `chore/`, `refactor/`, `test/`
+  - Plan·spec file 이름(예: `2026-12-20-image-models-litellm`)이나 `feat/`는 branch 이름으로 쓰지 않는다
+  - Skill(superpowers 등)이 다른 이름을 제안해도 이 rule이 우선이다
 - 버전 정책: [Semantic Versioning 2.0.0](https://semver.org/) 을 사용 한다. 단, 아래 대안도 제안 한다
   - timestamp 방식([CalVer](https://calver.org/), `YYYY.MM.DD`): 날짜로 배포를 구분하는 프로젝트 — 예: `2026.12.01`
   - versionNumber(증가하는 build 번호): 매일 배포하거나 모바일 app처럼 배포마다 번호가 올라가야 할 때 — Android `versionCode`, iOS `CFBundleVersion`. 사용자에게 보이는 버전은 따로 둔다
