@@ -13,6 +13,7 @@ HOME = Path.home().resolve()
 LOCAL_PRESERVED = {
     "axiom": (".apm/apm.lock.yaml", ".gemini/antigravity-cli/settings.json",
               ".claude/settings.zai"),
+    "eve": (".gemini/antigravity-cli/settings.json",),
     "girl": (".apm/apm.lock.yaml", ".gemini/antigravity-cli/settings.json"),
 }
 STOW_IGNORED_NAMES = {".stow-local-ignore", "README.md", "DEPENDENCIES.md"}
