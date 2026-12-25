@@ -34,12 +34,12 @@ chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Wi
 git clone git@github.com:deuxksy/dotfiles.git ~/git/dotfiles
 cd ~/git/dotfiles
 
-# axiom · eve · girl · walle (chezmoi 사전 점검 및 적용)
-./install.sh <axiom|eve|girl|walle> --dry-run
-./install.sh <axiom|eve|girl|walle>
+# axiom · eve · girl · walle · auxo (chezmoi 사전 점검 및 적용)
+./install.sh <axiom|eve|girl|walle|auxo> --dry-run
+./install.sh <axiom|eve|girl|walle|auxo>
 ```
 
-Windows(`ava`, `kyolim`)는 `pwsh -NoProfile -File windows/install.ps1 -DryRun`으로 점검하고 `pwsh -NoProfile -File windows/install.ps1`으로 적용합니다([Windows Setup Guide](docs/okf/tutorials/windows-setup.md)). `walle`의 시스템 SSH 설정은 [chezmoi 사용 가이드](docs/okf/how-to/chezmoi-usage.md#walle-홈과-ssh-설정)를 참고하세요. 기존 `./install.sh auxo`는 Stow 경로이므로 chezmoi로 전환한 호스트에서는 `chezmoi`를 직접 사용합니다.
+Windows(`ava`, `kyolim`)는 `pwsh -NoProfile -File windows/install.ps1 -DryRun`으로 점검하고 `pwsh -NoProfile -File windows/install.ps1`으로 적용합니다([Windows Setup Guide](docs/okf/tutorials/windows-setup.md)). `walle`의 시스템 SSH 설정은 [chezmoi 사용 가이드](docs/okf/how-to/chezmoi-usage.md#walle-홈과-ssh-설정)를 참고하세요.
 
 ### chezmoi 일상 운영
 
@@ -75,7 +75,7 @@ mise run apm:repair       # apm 상태 점검(chezmoi) 및 symlink 복구(Stow)
 | `base/` | 레거시 Stow 구성 | POSIX 공통 설정 (`.zshrc`, `.gitconfig`, `.tmux.conf`, `.apm/`, `.claude/`, `.codex/`, `.gemini/`, `.config/nvim/`, `ghostty`, `himalaya`; chezmoi 호스트 기준 동결 사본) |
 | `axiom/`, `eve/`, `girl/` | macOS / SteamOS | chezmoi 전환 이전의 호스트별 동결 사본 (`Brewfile`, `.tmuxp/`, `.holmes/`, `ttyd`/`webssh2`) |
 | `walle/` | Linux | chezmoi 전환 이전의 동결 사본 (`walle-sudo/`는 시스템 SSH용 chezmoi 원본) |
-| `auxo/` | Linux | 이전 Stow 환경 설정 (실기기는 chezmoi `pi` 프로필) |
+| `auxo/` | Linux | chezmoi 전환 이전의 동결 사본 (배포는 `pi` 프로필) |
 | `windows/`, `kyolim/`, `ava/` | Windows | chezmoi 진입점(`windows/install.ps1`), Pester 테스트(`windows/tests/`), 전환 이전 동결 사본 |
 | `docs/` | - | 설계/구현 문서 (OKF, superpowers specs & plans) |
 | `.ai/`, `.githooks/`, `.github/` | - | AI 공유 규칙, Git hooks, Dependabot |

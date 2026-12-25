@@ -25,15 +25,15 @@ fi
 '''
 
 [tasks."stow:check"]
-description = "Dry-run GNU Stow symlink check (--no-folding)"
+description = "Legacy Stow symlink dry-run; chezmoi hosts print their ./install.sh pre-check"
 usage = 'arg "[host]" help="Optional host package override"'
 shell = "bash -c"
 run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
 CHECK_HOST="${usage_host:-$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )}"
-if [[ "$CHECK_HOST" == walle ]]; then
-  echo "walle uses chezmoi; run ./install.sh walle --dry-run on walle"
+if [[ "$CHECK_HOST" == walle || "$CHECK_HOST" == auxo ]]; then
+  echo "$CHECK_HOST uses chezmoi; run ./install.sh $CHECK_HOST --dry-run on $CHECK_HOST"
   exit
 fi
 if [[ "$CHECK_HOST" == eve || "$CHECK_HOST" == axiom || "$CHECK_HOST" == girl ]]; then
@@ -107,7 +107,7 @@ description = "Run all repository verification checks in parallel"
 depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-windows", "test:chezmoi-eve", "test:chezmoi-axiom", "test:chezmoi-girl"]
 
 [tasks.doctor]
-description = "Check host dotfiles invariants (hooksPath, symlinks, sops, binaries)"
+description = "Check host dotfiles invariants (hooksPath, chezmoi-deployed files, sops, binaries)"
 shell = "bash -c"
 run = '''
 set -uo pipefail
@@ -126,9 +126,9 @@ check() {
 
 check "git core.hooksPath == .githooks" test "$(git config --get core.hooksPath 2>/dev/null || true)" = ".githooks"
 HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
-if [[ "$HOST" == walle ]]; then
+if [[ "$HOST" == walle || "$HOST" == auxo ]]; then
   check "chezmoi available" bash -c 'command -v chezmoi || test -x "$HOME/.local/bin/chezmoi"'
-  check "walle files deployed" bash -c 'test -f "$HOME/.zshrc" && test ! -L "$HOME/.zshrc"'
+  check "$HOST files deployed" bash -c 'test -f "$HOME/.zshrc" && test ! -L "$HOME/.zshrc"'
 elif [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
   check "chezmoi available" command -v chezmoi
   if [[ "$HOST" == ava || "$HOST" == kyolim ]]; then
@@ -177,14 +177,14 @@ description = "Configure repository Git hooksPath to .githooks"
 run = "git config core.hooksPath .githooks && echo 'core.hooksPath set to .githooks'"
 
 [tasks."apm:repair"]
-description = "Repair R8 broken ~/.apm/apm.yml symlink and migrate apm.lock.yaml"
+description = "Show ~/.apm state for chezmoi hosts and repair legacy Stow apm symlinks"
 shell = "bash -c"
 run = '''
 set -euo pipefail
 STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
 HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
-if [[ "$HOST" == walle ]]; then
-  echo "walle does not deploy APM settings"
+if [[ "$HOST" == walle || "$HOST" == auxo ]]; then
+  echo "$HOST does not deploy APM settings"
   exit
 fi
 if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
