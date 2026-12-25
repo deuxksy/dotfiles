@@ -173,7 +173,6 @@ additional_workspace_folders: []
 language_servers:
 - lua
 - bash
-- nix
 - yaml
 - toml
 
