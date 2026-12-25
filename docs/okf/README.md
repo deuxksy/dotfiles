@@ -10,8 +10,6 @@
 ### 🟡 How-To Guides (사용 및 조치)
 - [chezmoi 사용 가이드](./how-to/chezmoi-usage.md) - 설정 변경 미리보기, 적용 및 역반영
 - [GNU Stow 사용 가이드](./how-to/stow-usage.md) - 이전 Stow 배포, adopt 및 복구 절차
-- [Bazzite Fcitx5 Setup](how-to/bazzite-fcitx5-hangul-setup.md) - Bazzite KDE Wayland 환경 Fcitx5 한글 입력기 설정
-- [NixOS Fcitx5 Setup](how-to/fcitx5-wayland-kde.md) - NixOS KDE Wayland 환경 Fcitx5 한글 입력기 설정
 - [ttyd LaunchAgent Setup](how-to/ttyd-brew-launchagent-setup.md) - macOS ttyd brew 설치 및 LaunchAgent 상시 실행, Tailscale 접속
 - [WebSSH2 OrbStack Setup](how-to/2026-11-06-webssh2-orbstack-setup.md) - axiom OrbStack WebSSH2 SSH 게이트웨이 구축 및 웹폰트 적용
 - [Project Optional MCP·plugin](how-to/2026-11-14-project-optional-mcp-plugin.md) - 프로젝트별 선택적 MCP·plugin snippet 카탈로그
@@ -26,6 +24,8 @@
 ### 🔵 Reference (참조 정보)
 - [인프라 구성](./reference/infrastructure.md) - 하드웨어 사양과 네트워크 토폴로지
 - [AI Agent 4-Layer 표준 및 의존성 인벤토리](reference/ai-agent-dependencies.md) - Skill·Hook·MCP·LSP 필수/옵션 기준 및 채널 분리
+- [Neovim 설정 구조](reference/neovim-configuration.md) - lazy.nvim 기반 모듈 구조, 지원 언어, 주요 키매핑
+- [Neovim 외부 의존성](reference/neovim-external-dependencies.md) - LSP·linter·formatter 외부 도구와 OS별 설치 명령
 
 ---
 *설치를 처음 진행한다면 [루트 설치 가이드](../../README.md#install)를 참고하세요.*

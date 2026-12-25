@@ -2,13 +2,15 @@
 
 chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Windows(`ava`, `kyolim`)의 셸·개발 도구·AI 에이전트 설정을 관리하는 크로스플랫폼 dotfiles 저장소입니다. Linux 호스트 `walle`과 `auxo`의 홈 설정도 chezmoi로 관리하며, 시크릿은 sops와 age로 암호화합니다.
 
+- [Documentation](#documentation) · [Hosts](#hosts) · [Install](#install) · [Structure](#structure) · [License](#license)
+
 ## Documentation
 
 상세 설계, 가이드 및 레퍼런스는 [docs/README.md](docs/README.md) 및 [OKF Hub](docs/okf/README.md)를 참조하세요.
 
 - **🟢 Tutorials**: [Install Guide](#install) | [Windows Setup Guide](docs/okf/tutorials/windows-setup.md)
 - **🟡 How-To**: [Chezmoi Usage Guide](docs/okf/how-to/chezmoi-usage.md) | [GNU Stow Usage Guide](docs/okf/how-to/stow-usage.md) | [ttyd LaunchAgent Setup](docs/okf/how-to/ttyd-brew-launchagent-setup.md) | [WebSSH2 OrbStack Setup](docs/okf/how-to/2026-11-06-webssh2-orbstack-setup.md) | [Project Optional MCP·plugin](docs/okf/how-to/2026-11-14-project-optional-mcp-plugin.md)
-- **🔵 Reference**: [Docs Sub-Hub](docs/README.md) | [OKF Hub](docs/okf/README.md) | [Infrastructure Reference](docs/okf/reference/infrastructure.md) | [Neovim Config Guide](base/.config/nvim/README.md) | [AI Agent 의존성 인벤토리](docs/okf/reference/ai-agent-dependencies.md)
+- **🔵 Reference**: [Docs Sub-Hub](docs/README.md) | [OKF Hub](docs/okf/README.md) | [Infrastructure Reference](docs/okf/reference/infrastructure.md) | [Neovim Config Guide](docs/okf/reference/neovim-configuration.md) | [AI Agent 의존성 인벤토리](docs/okf/reference/ai-agent-dependencies.md)
 - **🟣 Explanation**: [GNU Stow Structure Design](docs/okf/explanation/2026-03-03-stow-structure-design.md) | [sops Encryption Design](docs/okf/explanation/2026-04-03-sops-key-encryption-design.md) | [apm Agent Layer Design](docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
 
 ## Hosts
@@ -69,10 +71,15 @@ mise run apm:repair       # apm 상태 점검(chezmoi) 및 symlink 복구(Stow)
 
 | 디렉토리 | 대상 | 설명 |
 | :--- | :--- | :--- |
-| `chezmoi/` | `axiom`, `eve`, `girl`, `ava`, `kyolim` | 단일 배포 원본 (공통 설정, `.chezmoitemplates/` 호스트·OS별 템플릿, AI agent layer, `.chezmoiignore`, Windows `AppData/Local/nvim/`) |
+| `chezmoi/` | `axiom`, `eve`, `girl`, `walle`, `ava`, `kyolim` (`auxo`는 `pi` 프로필) | 단일 배포 원본 (공통 설정, `.chezmoitemplates/` 호스트·OS별 템플릿, AI agent layer, `.chezmoiignore`, Windows `AppData/Local/nvim/`) |
 | `base/` | 레거시 Stow 구성 | POSIX 공통 설정 (`.zshrc`, `.gitconfig`, `.tmux.conf`, `.apm/`, `.claude/`, `.codex/`, `.gemini/`, `.config/nvim/`, `ghostty`, `himalaya`; chezmoi 호스트 기준 동결 사본) |
 | `axiom/`, `eve/`, `girl/` | macOS / SteamOS | chezmoi 전환 이전의 호스트별 동결 사본 (`Brewfile`, `.tmuxp/`, `.holmes/`, `ttyd`/`webssh2`) |
-| `walle/`, `auxo/` | Linux | 이전 Stow 환경 설정 (`walle-sudo/`는 시스템 SSH용 chezmoi 원본) |
+| `walle/` | Linux | chezmoi 전환 이전의 동결 사본 (`walle-sudo/`는 시스템 SSH용 chezmoi 원본) |
+| `auxo/` | Linux | 이전 Stow 환경 설정 (실기기는 chezmoi `pi` 프로필) |
 | `windows/`, `kyolim/`, `ava/` | Windows | chezmoi 진입점(`windows/install.ps1`), Pester 테스트(`windows/tests/`), 전환 이전 동결 사본 |
 | `docs/` | - | 설계/구현 문서 (OKF, superpowers specs & plans) |
 | `.ai/`, `.githooks/`, `.github/` | - | AI 공유 규칙, Git hooks, Dependabot |
+
+## License
+
+MIT License. 자세한 내용은 [LICENSE](LICENSE)를 참고하세요.
