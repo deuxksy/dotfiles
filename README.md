@@ -9,7 +9,7 @@ chezmoi 단일 소스를 중심으로 macOS(`axiom`, `eve`)·SteamOS(`girl`)·Wi
 - **🟢 Tutorials**: [Install Guide](#install) | [Windows Setup Guide](docs/okf/tutorials/windows-setup.md)
 - **🟡 How-To**: [Chezmoi Usage Guide](docs/okf/how-to/chezmoi-usage.md) | [GNU Stow Usage Guide](docs/okf/how-to/stow-usage.md) | [ttyd LaunchAgent Setup](docs/okf/how-to/ttyd-brew-launchagent-setup.md) | [WebSSH2 OrbStack Setup](docs/okf/how-to/2026-11-06-webssh2-orbstack-setup.md) | [Project Optional MCP·plugin](docs/okf/how-to/2026-11-14-project-optional-mcp-plugin.md)
 - **🔵 Reference**: [Docs Sub-Hub](docs/README.md) | [OKF Hub](docs/okf/README.md) | [Infrastructure Reference](docs/okf/reference/infrastructure.md) | [Neovim Config Guide](base/.config/nvim/README.md) | [AI Agent 의존성 인벤토리](docs/okf/reference/ai-agent-dependencies.md)
-- **🟣 Explanation**: [chezmoi 전환 로드맵](./ROADMAP.md) | [GNU Stow Structure Design](docs/okf/explanation/2026-03-03-stow-structure-design.md) | [sops Encryption Design](docs/okf/explanation/2026-04-03-sops-key-encryption-design.md) | [apm Agent Layer Design](docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
+- **🟣 Explanation**: [GNU Stow Structure Design](docs/okf/explanation/2026-03-03-stow-structure-design.md) | [sops Encryption Design](docs/okf/explanation/2026-04-03-sops-key-encryption-design.md) | [apm Agent Layer Design](docs/okf/explanation/2026-09-27-apm-agent-layer-design.md)
 
 ## Hosts
 
