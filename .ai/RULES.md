@@ -45,11 +45,11 @@ eval "$(sops -d ~/.key)"
 git config core.hooksPath .githooks
 
 # mise tasks (검증 / 진단 / 복구)
-mise run verify           # lint:shell + lint:secrets + stow:check + test:windows + test:chezmoi-{windows,eve,axiom,girl}
-mise run doctor           # hooksPath, chezmoi/stow 배포 파일, sops, 필수 바이너리 점검
+mise run verify           # lint:shell + lint:secrets + test:windows + test:chezmoi-{windows,eve,axiom,girl}
+mise run doctor           # hooksPath, chezmoi 배포 파일, sops, 필수 바이너리 점검
 mise run sops:check       # ~/.key 복호화 점검
 mise run hooks:install    # git config core.hooksPath .githooks
-mise run apm:repair       # chezmoi 호스트: chezmoi status / auxo·walle: APM 미배포 안내 / 그 외: ~/.apm/apm.yml symlink 복구 + lock 이관
+mise run apm:repair       # chezmoi 호스트: ~/.apm status / auxo·walle: APM 미배포 안내
 ```
 
 ## Key Files (axiom/macOS)

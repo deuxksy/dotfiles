@@ -24,45 +24,6 @@ if git rev-parse --verify origin/main >/dev/null 2>&1; then
 fi
 '''
 
-[tasks."stow:check"]
-description = "Legacy Stow symlink dry-run; chezmoi hosts print their ./install.sh pre-check"
-usage = 'arg "[host]" help="Optional host package override"'
-shell = "bash -c"
-run = '''
-set -euo pipefail
-STOW_DIR="${MISE_PROJECT_ROOT:-$PWD}"
-CHECK_HOST="${usage_host:-$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )}"
-if [[ "$CHECK_HOST" == walle || "$CHECK_HOST" == auxo ]]; then
-  echo "$CHECK_HOST uses chezmoi; run ./install.sh $CHECK_HOST --dry-run on $CHECK_HOST"
-  exit
-fi
-if [[ "$CHECK_HOST" == eve || "$CHECK_HOST" == axiom || "$CHECK_HOST" == girl ]]; then
-  echo "$CHECK_HOST deployment covered by test:chezmoi-$CHECK_HOST"
-  exit
-elif [[ "$CHECK_HOST" == ava || "$CHECK_HOST" == kyolim ]]; then
-  echo "$CHECK_HOST deployment covered by test:chezmoi-windows"
-  exit
-fi
-TMP_TARGET="$(mktemp -d)"
-trap 'rm -rf "$TMP_TARGET"' EXIT
-if [[ -n "${usage_host:-}" ]]; then
-  HOST="$usage_host"
-  if [[ ! -d "$STOW_DIR/$HOST" ]]; then
-    echo "stow:check: host package directory '$HOST' not found" >&2
-    exit 1
-  fi
-  stow --no-folding -n -v -d "$STOW_DIR" -t "$TMP_TARGET" base "$HOST"
-else
-  HOST="$( { hostname -s 2>/dev/null || hostname; } | tr '[:upper:]' '[:lower:]' )"
-  if [[ -d "$STOW_DIR/$HOST" ]]; then
-    stow --no-folding -n -v -d "$STOW_DIR" -t "$TMP_TARGET" base "$HOST"
-  else
-    echo "stow:check: host '$HOST' has no package dir; checking base only"
-    stow --no-folding -n -v -d "$STOW_DIR" -t "$TMP_TARGET" base
-  fi
-fi
-'''
-
 [tasks."test:windows"]
 description = "Run Windows install.ps1 Pester regression tests"
 shell = "bash -c"
@@ -104,7 +65,7 @@ run = "bash tests/chezmoi-girl.sh"
 
 [tasks.verify]
 description = "Run all repository verification checks in parallel"
-depends = ["lint:shell", "lint:secrets", "stow:check", "test:windows", "test:chezmoi-windows", "test:chezmoi-eve", "test:chezmoi-axiom", "test:chezmoi-girl"]
+depends = ["lint:shell", "lint:secrets", "test:windows", "test:chezmoi-windows", "test:chezmoi-eve", "test:chezmoi-axiom", "test:chezmoi-girl"]
 
 [tasks.doctor]
 description = "Check host dotfiles invariants (hooksPath, chezmoi-deployed files, sops, binaries)"
@@ -136,10 +97,6 @@ elif [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava 
   else
     check "$HOST files deployed" python3 -c 'from pathlib import Path; import sys; sys.exit(not all(p.is_file() and not p.is_symlink() for p in (Path.home()/".apm/apm.yml",Path.home()/".zshrc")))'
   fi
-else
-check "stow available" command -v stow
-check "~/.apm/apm.yml is symlink" test -L "$HOME/.apm/apm.yml"
-check "~/.claude/settings.json is symlink" test -L "$HOME/.claude/settings.json"
 fi
 check "~/.key decryptable via sops" bash -c 'test -f "$HOME/.key" && sops -d "$HOME/.key" >/dev/null 2>&1'
 
@@ -177,7 +134,7 @@ description = "Configure repository Git hooksPath to .githooks"
 run = "git config core.hooksPath .githooks && echo 'core.hooksPath set to .githooks'"
 
 [tasks."apm:repair"]
-description = "Show ~/.apm state for chezmoi hosts and repair legacy Stow apm symlinks"
+description = "Show ~/.apm state for chezmoi hosts"
 shell = "bash -c"
 run = '''
 set -euo pipefail
@@ -187,33 +144,5 @@ if [[ "$HOST" == walle || "$HOST" == auxo ]]; then
   echo "$HOST does not deploy APM settings"
   exit
 fi
-if [[ "$HOST" == eve || "$HOST" == axiom || "$HOST" == girl || "$HOST" == ava || "$HOST" == kyolim ]]; then
-  chezmoi --source "$STOW_DIR/chezmoi" status "$HOME/.apm/apm.yml" "$HOME/.apm/apm.lock.yaml"
-  exit
-fi
-REPAIRED=0
-MIGRATED_LOCK=0
-BAK=""
-
-if [[ -e "$HOME/.apm/apm.yml" && ! -L "$HOME/.apm/apm.yml" ]]; then
-  BAK="$HOME/.apm/apm.yml.bak-$(date +%Y%m%d%H%M%S)"
-  cp "$HOME/.apm/apm.yml" "$BAK"
-  rm -f "$HOME/.apm/apm.yml"
-  REPAIRED=1
-fi
-
-if [[ -f "$HOME/.apm/apm.lock.yaml" && ! -L "$HOME/.apm/apm.lock.yaml" ]]; then
-  cp "$HOME/.apm/apm.lock.yaml" "$STOW_DIR/base/.apm/apm.lock.yaml"
-  rm -f "$HOME/.apm/apm.lock.yaml"
-  MIGRATED_LOCK=1
-  REPAIRED=1
-fi
-
-if [[ "$REPAIRED" -eq 1 ]]; then
-  stow --no-folding -R -d "$STOW_DIR" -t "$HOME" base
-  [[ -n "$BAK" ]] && echo "Repaired ~/.apm/apm.yml symlink (backup: $BAK)"
-  [[ "$MIGRATED_LOCK" -eq 1 ]] && echo "Migrated ~/.apm/apm.lock.yaml to base/.apm/apm.lock.yaml (commit required)"
-else
-  echo "apm symlinks OK (no-op)"
-fi
+chezmoi --source "$STOW_DIR/chezmoi" status "$HOME/.apm/apm.yml" "$HOME/.apm/apm.lock.yaml"
 '''

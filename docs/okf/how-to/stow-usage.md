@@ -20,7 +20,6 @@ git diff
 ## 3. 검증 및 복구 (`mise` tasks)
 
 ```bash
-mise run stow:check        # 남아 있는 Stow 패키지의 dry-run 심볼릭 링크 충돌 점검
 mise run apm:repair        # chezmoi 호스트는 ~/.apm 상태 점검, auxo·walle은 APM 미배포 안내
 ```
 

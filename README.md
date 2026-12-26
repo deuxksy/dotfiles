@@ -57,11 +57,11 @@ chezmoi re-add <대상 경로>  # 홈 일반 파일 수정분 역반영
 ### 검증 및 관리 (`mise` tasks)
 
 ```bash
-mise run verify           # shellcheck, gitleaks, chezmoi/stow tests, Windows tests
+mise run verify           # shellcheck, gitleaks, chezmoi tests, Windows tests
 mise run doctor           # hooksPath, chezmoi/symlink, sops, 필수 바이너리 점검
 mise run sops:check       # ~/.key 복호화 점검
 mise run hooks:install    # git config core.hooksPath .githooks
-mise run apm:repair       # apm 상태 점검(chezmoi) 및 symlink 복구(Stow)
+mise run apm:repair       # ~/.apm 배포 상태 점검 (auxo·walle은 APM 미배포)
 ```
 
 - **AI Agent Layer**: `apm install -g`로 Claude와 Codex에 외부 skill과 MCP 설정을 배포합니다. `axiom`, `eve`, `girl`, `ava`, `kyolim`에서는 이 명령을 수동으로 실행합니다.
